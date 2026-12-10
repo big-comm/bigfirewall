@@ -1,1 +1,23 @@
+# Cargo build output
 /target
+
+# makepkg work and output
+/pkgbuild/src/
+/pkgbuild/pkg/
+/pkgbuild/bigfirewall/
+*.pkg.tar
+*.pkg.tar.*
+*.log
+
+# Local agent records and settings
+/.agent/
+/.claude/
+CLAUDE.local.md
+
+# Editors and the desktop
+.vscode/
+.idea/
+*.swp
+*~
+.directory
+.DS_Store
