@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keeps the firewall's local network (the "lan" place) equal to the networks
+# this computer is on, as connections come up, go down or change address.
+case $2 in
+up | down | dhcp4-change | dhcp6-change | reapply)
+	exec /usr/bin/bigfirewall refresh-lan
+	;;
+esac

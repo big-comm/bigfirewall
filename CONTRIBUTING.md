@@ -62,3 +62,6 @@ cargo test
 `nft --check` in a new network namespace; it needs unprivileged user namespaces.
 Changes to the guard, the boot service or the package hooks are proven in a virtual
 machine, never on a machine a person is using.
+
+`systemd-exposure.json` pins the highest `systemd-analyze security` score each shipped
+unit may reach; raise it only after a security review of the unit.
