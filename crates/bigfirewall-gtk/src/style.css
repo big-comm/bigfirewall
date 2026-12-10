@@ -1,0 +1,38 @@
+/* BigFirewall: what the theme does not draw. Colors read libadwaita's named
+ * colors, through BigStyle's container tokens where BigStyle is installed. */
+
+/* The status mark beside the summary sentence (Overview). */
+.summary { padding: 16px; }
+.summary-mark { min-width: 48px; min-height: 48px; border-radius: 9999px; }
+.summary-mark.good { background: var(--good-container, color-mix(in srgb, var(--success-color) 15%, transparent)); color: var(--on-good-container, var(--success-color)); }
+.summary-mark.warn { background: var(--warn-container, color-mix(in srgb, var(--warning-color) 15%, transparent)); color: var(--on-warn-container, var(--warning-color)); }
+.summary-mark.bad { background: var(--bad-container, color-mix(in srgb, var(--error-color) 15%, transparent)); color: var(--on-bad-container, var(--error-color)); }
+
+/* Who can reach what (Overview): a grid inside a card. */
+.exposure { padding: 16px; }
+.reach.open { color: var(--on-good-container, var(--success-color)); }
+
+/* A rule as a sentence: the verdict carries its state color, objects an outline. */
+.chip { min-height: 24px; padding: 0 8px; border-radius: 9999px; }
+.chip.allow { background: var(--good-container, color-mix(in srgb, var(--success-color) 15%, transparent)); color: var(--on-good-container, var(--success-color)); }
+.chip.block { background: var(--bad-container, color-mix(in srgb, var(--error-color) 15%, transparent)); color: var(--on-bad-container, var(--error-color)); }
+.chip.object { box-shadow: inset 0 0 0 1px currentColor; }
+
+/* nftables text under a rule, in the editor and in the review. */
+.code { padding: 8px 12px; border-radius: 9px; background: var(--window-bg-color); }
+dialog .code { background: var(--card-bg-color); }
+
+/* Check marks in the review: the icon carries the state, the word says it. */
+.check-ok { color: var(--on-good-container, var(--success-color)); }
+.check-bad { color: var(--on-bad-container, var(--error-color)); }
+
+/* Messages in the rule editor. */
+.alert { padding: 12px; border-radius: 12px; }
+.alert.good { background: var(--good-container, color-mix(in srgb, var(--success-color) 12%, transparent)); }
+.alert.warn { background: var(--warn-container, color-mix(in srgb, var(--warning-color) 12%, transparent)); }
+.alert.bad { background: var(--bad-container, color-mix(in srgb, var(--error-color) 12%, transparent)); }
+
+/* Status pages that carry a state: the icon takes its color. */
+statuspage.warn > scrolledwindow > viewport > box > clamp > box > image { color: var(--warning-color); }
+statuspage.bad > scrolledwindow > viewport > box > clamp > box > image { color: var(--error-color); }
+statuspage.good > scrolledwindow > viewport > box > clamp > box > image { color: var(--success-color); }

@@ -12,6 +12,7 @@
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -24,6 +25,9 @@ const PENDING_FILE: &str = "pending";
 const SAFE_MODE_FILE: &str = "safe-mode";
 const LOCK_FILE: &str = "lock";
 const RULESET_FILE: &str = "ruleset.nft";
+/// The files in the state directory whose change changes how the computer is
+/// protected; a watcher of the directory reacts to these names only.
+pub const PROTECTION_FILES: [&str; 3] = [CONFIRMED_FILE, PENDING_FILE, SAFE_MODE_FILE];
 const MAX_NUMBER_FILE_BYTES: u64 = 32;
 const MAX_RULESET_BYTES: u64 = 16 << 20;
 
@@ -59,15 +63,24 @@ impl Store {
     /// # Errors
     /// [`Error::Io`] when the directory or lock file cannot be created or locked.
     pub fn lock(&self) -> Result<StoreLock, Error> {
-        fs::create_dir_all(&self.root).map_err(|e| self.error("creating", &self.root, e))?;
+        create_dirs(&self.root)
+            .map_err(|e| Error::io(crate::tr!("creating {path}", path = self.root.display()), e))?;
         let path = self.root.join(LOCK_FILE);
+        // Only root may open the lock: anyone who can open a file can flock it,
+        // and a lock held by another account would stall the guard and boot.
         let file = OpenOptions::new()
             .create(true)
             .truncate(false)
             .write(true)
+            .mode(0o600)
             .open(&path)
-            .map_err(|e| self.error("opening", &path, e))?;
-        file.lock().map_err(|e| self.error("locking", &path, e))?;
+            .and_then(|file| {
+                file.set_permissions(fs::Permissions::from_mode(0o600))?;
+                Ok(file)
+            })
+            .map_err(|e| Error::io(crate::tr!("opening {path}", path = path.display()), e))?;
+        file.lock()
+            .map_err(|e| Error::io(crate::tr!("locking {path}", path = path.display()), e))?;
         Ok(StoreLock { _file: file })
     }
 
@@ -94,7 +107,7 @@ impl Store {
     /// # Errors
     /// [`Error::Io`] when writing fails.
     pub fn set_confirmed(&self, generation: u64) -> Result<(), Error> {
-        self.write_atomic(
+        write_atomic(
             &self.root,
             CONFIRMED_FILE,
             generation.to_string().as_bytes(),
@@ -109,7 +122,7 @@ impl Store {
     /// [`Error::Io`] when writing or removing fails.
     pub fn set_pending(&self, generation: Option<u64>) -> Result<(), Error> {
         match generation {
-            Some(number) => self.write_atomic(
+            Some(number) => write_atomic(
                 &self.root,
                 PENDING_FILE,
                 number.to_string().as_bytes(),
@@ -120,7 +133,10 @@ impl Store {
                 match fs::remove_file(&path) {
                     Ok(()) => Ok(()),
                     Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
-                    Err(e) => Err(self.error("removing", &path, e)),
+                    Err(e) => Err(Error::io(
+                        crate::tr!("removing {path}", path = path.display()),
+                        e,
+                    )),
                 }
             }
         }
@@ -133,7 +149,7 @@ impl Store {
     pub fn safe_mode(&self) -> Result<bool, Error> {
         let path = self.root.join(SAFE_MODE_FILE);
         path.try_exists()
-            .map_err(|e| self.error("reading", &path, e))
+            .map_err(|e| Error::io(crate::tr!("reading {path}", path = path.display()), e))
     }
 
     /// Turns safe mode on, durably, so boot keeps loading the safe rules; or off.
@@ -142,13 +158,16 @@ impl Store {
     /// [`Error::Io`] when writing or removing fails.
     pub fn set_safe_mode(&self, on: bool) -> Result<(), Error> {
         if on {
-            return self.write_atomic(&self.root, SAFE_MODE_FILE, b"", true);
+            return write_atomic(&self.root, SAFE_MODE_FILE, b"", true);
         }
         let path = self.root.join(SAFE_MODE_FILE);
         match fs::remove_file(&path) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(self.error("removing", &path, e)),
+            Err(e) => Err(Error::io(
+                crate::tr!("removing {path}", path = path.display()),
+                e,
+            )),
         }
     }
 
@@ -160,26 +179,41 @@ impl Store {
     /// would overflow.
     pub fn create(&self, source: &Source, ruleset: &str) -> Result<u64, Error> {
         let generations = self.root.join(GENERATIONS_DIR);
-        fs::create_dir_all(&generations).map_err(|e| self.error("creating", &generations, e))?;
+        create_dirs(&generations).map_err(|e| {
+            Error::io(
+                crate::tr!("creating {path}", path = generations.display()),
+                e,
+            )
+        })?;
         let last = self.generations()?.last().map_or(0, |g| g.number);
         let number = last
             .checked_add(1)
-            .ok_or_else(|| Error::State("too many generations".to_owned()))?;
+            .ok_or_else(|| Error::State(crate::tr!("too many generations")))?;
         let staging = generations.join(format!(".new-{number}"));
         if staging.exists() {
-            fs::remove_dir_all(&staging).map_err(|e| self.error("removing", &staging, e))?;
+            fs::remove_dir_all(&staging).map_err(|e| {
+                Error::io(crate::tr!("removing {path}", path = staging.display()), e)
+            })?;
         }
         let raw = staging.join(RAW_DIR);
-        fs::create_dir_all(&raw).map_err(|e| self.error("creating", &raw, e))?;
-        self.write_atomic(&staging, CONFIG_FILE, source.config.as_bytes(), true)?;
+        create_dirs(&raw)
+            .map_err(|e| Error::io(crate::tr!("creating {path}", path = raw.display()), e))?;
+        write_atomic(&staging, CONFIG_FILE, source.config.as_bytes(), true)?;
         for (name, text) in &source.raw {
-            self.write_atomic(&raw, name, text.as_bytes(), true)?;
+            write_atomic(&raw, name, text.as_bytes(), true)?;
         }
-        self.write_atomic(&staging, RULESET_FILE, ruleset.as_bytes(), true)?;
-        sync_dir(&raw).map_err(|e| self.error("syncing", &raw, e))?;
+        write_atomic(&staging, RULESET_FILE, ruleset.as_bytes(), true)?;
+        sync_dir(&raw)
+            .map_err(|e| Error::io(crate::tr!("syncing {path}", path = raw.display()), e))?;
         let target = generations.join(number.to_string());
-        fs::rename(&staging, &target).map_err(|e| self.error("publishing", &target, e))?;
-        sync_dir(&generations).map_err(|e| self.error("syncing", &generations, e))?;
+        fs::rename(&staging, &target)
+            .map_err(|e| Error::io(crate::tr!("publishing {path}", path = target.display()), e))?;
+        sync_dir(&generations).map_err(|e| {
+            Error::io(
+                crate::tr!("syncing {path}", path = generations.display()),
+                e,
+            )
+        })?;
         Ok(number)
     }
 
@@ -191,12 +225,15 @@ impl Store {
     pub fn ruleset(&self, generation: u64) -> Result<String, Error> {
         let path = self.generation_dir(generation).join(RULESET_FILE);
         if !path.exists() {
-            return Err(Error::State(format!("there is no generation {generation}")));
+            return Err(Error::State(crate::tr!(
+                "there is no generation {generation}",
+                generation = generation
+            )));
         }
         let mut text = String::new();
         File::open(&path)
             .and_then(|f| f.take(MAX_RULESET_BYTES).read_to_string(&mut text))
-            .map_err(|e| self.error("reading", &path, e))?;
+            .map_err(|e| Error::io(crate::tr!("reading {path}", path = path.display()), e))?;
         Ok(text)
     }
 
@@ -215,11 +252,17 @@ impl Store {
         let entries = match fs::read_dir(&dir) {
             Ok(entries) => entries,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(e) => return Err(self.error("reading", &dir, e)),
+            Err(e) => {
+                return Err(Error::io(
+                    crate::tr!("reading {path}", path = dir.display()),
+                    e,
+                ));
+            }
         };
         let mut generations = Vec::new();
         for entry in entries {
-            let entry = entry.map_err(|e| self.error("reading", &dir, e))?;
+            let entry = entry
+                .map_err(|e| Error::io(crate::tr!("reading {path}", path = dir.display()), e))?;
             let Some(number) = entry
                 .file_name()
                 .to_str()
@@ -227,10 +270,12 @@ impl Store {
             else {
                 continue;
             };
-            let created = entry
-                .metadata()
-                .and_then(|m| m.modified())
-                .map_err(|e| self.error("reading", &entry.path(), e))?;
+            let created = entry.metadata().and_then(|m| m.modified()).map_err(|e| {
+                Error::io(
+                    crate::tr!("reading {path}", path = entry.path().display()),
+                    e,
+                )
+            })?;
             generations.push(Generation { number, created });
         }
         generations.sort_by_key(|g| g.number);
@@ -244,54 +289,70 @@ impl Store {
             Ok(file) => file
                 .take(MAX_NUMBER_FILE_BYTES)
                 .read_to_string(&mut text)
-                .map_err(|e| self.error("reading", &path, e))?,
+                .map_err(|e| Error::io(crate::tr!("reading {path}", path = path.display()), e))?,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(self.error("opening", &path, e)),
+            Err(e) => {
+                return Err(Error::io(
+                    crate::tr!("opening {path}", path = path.display()),
+                    e,
+                ));
+            }
         };
         text.trim().parse().map(Some).map_err(|_| {
-            Error::State(format!(
-                "{} does not hold a generation number",
-                path.display()
+            Error::State(crate::tr!(
+                "{path} does not hold a generation number",
+                path = path.display()
             ))
         })
     }
+}
 
-    /// Writes `name` in `dir` through a temporary file renamed over it; `durable`
-    /// syncs the file and the directory.
-    fn write_atomic(
-        &self,
-        dir: &Path,
-        name: &str,
-        bytes: &[u8],
-        durable: bool,
-    ) -> Result<(), Error> {
-        let path = dir.join(name);
-        let temporary = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-        let written = (|| {
-            fs::create_dir_all(dir)?;
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)?;
-            file.write_all(bytes)?;
-            if durable {
-                file.sync_all()?;
-            }
-            fs::rename(&temporary, &path)?;
-            if durable {
-                sync_dir(dir)?;
-            }
-            Ok(())
-        })();
-        written.map_err(|e| {
-            let _ = fs::remove_file(&temporary);
-            self.error("writing", &path, e)
-        })
+/// Creates `path` and its missing parents as `rwxr-xr-x`. The mode is set
+/// after creation because the umask of whoever started the command (pkexec
+/// keeps the caller's) could otherwise open them to everyone or hide them from
+/// the window.
+fn create_dirs(path: &Path) -> io::Result<()> {
+    let missing: Vec<&Path> = path.ancestors().take_while(|dir| !dir.exists()).collect();
+    fs::create_dir_all(path)?;
+    for dir in missing {
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o755))?;
     }
+    Ok(())
+}
 
-    fn error(&self, action: &str, path: &Path, source: io::Error) -> Error {
-        Error::io(format!("{action} {}", path.display()), source)
-    }
+/// Writes `name` in `dir` through a temporary file renamed over it, readable by
+/// every account (the window reads the state and the configuration unprivileged);
+/// `durable` syncs the file and the directory.
+pub(crate) fn write_atomic(
+    dir: &Path,
+    name: &str,
+    bytes: &[u8],
+    durable: bool,
+) -> Result<(), Error> {
+    let path = dir.join(name);
+    let temporary = dir.join(format!(".{name}.{}.tmp", std::process::id()));
+    let written = (|| {
+        create_dirs(dir)?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o644)
+            .open(&temporary)?;
+        file.set_permissions(fs::Permissions::from_mode(0o644))?;
+        file.write_all(bytes)?;
+        if durable {
+            file.sync_all()?;
+        }
+        fs::rename(&temporary, &path)?;
+        if durable {
+            sync_dir(dir)?;
+        }
+        Ok(())
+    })();
+    written.map_err(|e| {
+        let _ = fs::remove_file(&temporary);
+        Error::io(crate::tr!("writing {path}", path = path.display()), e)
+    })
 }
 
 fn sync_dir(dir: &Path) -> io::Result<()> {

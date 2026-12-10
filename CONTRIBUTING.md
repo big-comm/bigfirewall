@@ -12,12 +12,17 @@ Visual profile: BigLinux
 | `crates/bigfirewall-core/src/store.rs` | Generations and the confirmed and pending pointers in `/var/lib/bigfirewall` |
 | `crates/bigfirewall-core/src/apply.rs` | The guarded apply, confirm, rollback, restore, boot and safe mode |
 | `crates/bigfirewall-core/src/system.rs` | The programs it runs (nft, ip, systemd-run, systemctl) and the `System` seam tests replace |
+| `crates/bigfirewall-core/src/translation.rs` | gettext setup and the `tr!` and `ntr!` macros every message goes through |
 | `crates/bigfirewall-cli/src/main.rs` | The `bigfirewall` command |
+| `crates/bigfirewall-gtk/src/` | The window (`bigfirewall-gtk`): Overview, Rules with the editor and the nftables Lens, and the review with its countdown |
+| `crates/bigfirewall-gtk/src/admin.rs` | The only way the window gets root: `pkexec bigfirewall …` |
+| `locale/` | `bigfirewall.pot` and one `<language>.po` per language; `update.sh` extracts and merges them |
 | `crates/bigfirewall-core/services.toml` | Built-in services a rule names with `service =` |
 | `crates/bigfirewall-core/default-firewall.toml` | The configuration `bigfirewall init` writes |
 | `usr/lib/systemd/system/bigfirewall.service` | Loads the confirmed generation before the network starts |
 | `usr/lib/systemd/system/nftables.service.d/bigfirewall.conf` | Loads the rules again after `nftables.service` flushes the ruleset |
 | `usr/lib/NetworkManager/dispatcher.d/50-bigfirewall` | Refreshes the local network when a connection changes |
+| `usr/share/` | The desktop entry, icon, AppStream metadata and the polkit action `org.communitybig.bigfirewall.manage` |
 | `pkgbuild/` | The package recipe and its install hooks |
 
 ## Glossary
@@ -49,6 +54,9 @@ Use one term per concept, in code, messages and documents.
 - Keep the default forward policy `accept`. In nftables a drop in any table wins, so a closed forward chain stops the traffic of containers and virtual machines.
 - Run programs through `system::run`; `clippy.toml` refuses `Command::new` elsewhere.
 - Hold `Store::lock` for every operation that changes the state, so an apply, a confirmation and the guard never interleave.
+- Give the window no privilege of its own. It runs the installed `bigfirewall` through `pkexec`, so every change it makes is one a person could type and is guarded the same way.
+- Write every message a person reads in English inside `tr!` or `ntr!`, with named placeholders. Never build a sentence from translated fragments, because word order differs between languages.
+- Never let writing a message stop the command: report through `say`, which ignores a closed reader, so a closed window or `| head` cannot interrupt keeping or undoing a change.
 
 ## Checks
 
@@ -62,6 +70,10 @@ cargo test
 `nft --check` in a new network namespace; it needs unprivileged user namespaces.
 Changes to the guard, the boot service or the package hooks are proven in a virtual
 machine, never on a machine a person is using.
+
+Translations: run `locale/update.sh` after changing a message, then translate the new
+entries in every `locale/*.po` and check each with `msgfmt --check`. The package
+compiles the catalogs and merges them into the desktop entry, metainfo and polkit action.
 
 `systemd-exposure.json` pins the highest `systemd-analyze security` score each shipped
 unit may reach; raise it only after a security review of the unit.

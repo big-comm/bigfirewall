@@ -4,9 +4,14 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 
 [lints]
 workspace = true
+
+# gettext-rs is imported under its library name, `gettextrs`.
+[package.metadata.cargo-machete]
+ignored = ["gettext-rs"]

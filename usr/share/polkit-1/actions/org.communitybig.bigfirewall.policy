@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>BigCommunity</vendor>
+  <vendor_url>https://github.com/big-comm/bigfirewall</vendor_url>
+  <icon_name>org.communitybig.bigfirewall</icon_name>
+  <!-- The window applies, confirms and undoes changes through the same command
+       people run in a terminal, which keeps every change guarded by its timer.
+       No authorization is kept: one apply holds its root process through the
+       countdown, and a kept one would let any program in the session change
+       the rules without asking. -->
+  <action id="org.communitybig.bigfirewall.manage">
+    <description>Change the firewall rules</description>
+    <message>Authentication is required to change the firewall rules</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/bigfirewall</annotate>
+  </action>
+</policyconfig>

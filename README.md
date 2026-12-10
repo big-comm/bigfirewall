@@ -2,7 +2,7 @@
 
 Protect a Linux computer with nftables rules you can read, and never lose the connection over a bad change.
 
-Early development: the command line and the boot service work; the window is being designed.
+Early development: the command line, the boot service and the window work.
 
 ## What it does
 
@@ -31,6 +31,14 @@ The package conflicts with firewalld and ufw, which manage the same netfilter ho
 pacman offers to remove them.
 
 ## Use it
+
+Open **Firewall** from the applications menu. The overview says whether this
+computer is protected and who can reach it; **Rules** lists your rules as sentences
+and, with Ctrl+L, the nftables each one becomes. Changes are reviewed before they
+apply, and after applying you have a minute to keep them: the window asks for the
+administrator password once, and if you do not answer, the previous rules come back.
+
+From a terminal:
 
 ```sh
 sudo bigfirewall init

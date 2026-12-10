@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.communitybig.bigfirewall</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Firewall</name>
+  <summary>Choose which connections can reach this computer</summary>
+  <description>
+    <p>
+      BigFirewall protects this computer with rules written as plain sentences,
+      shows the nftables each rule becomes, and never leaves you without a
+      connection over a bad change: unless you confirm a change in time, the
+      previous rules come back on their own.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.communitybig.bigfirewall.desktop</launchable>
+  <developer id="org.communitybig">
+    <name translate="no">BigCommunity</name>
+  </developer>
+  <url type="homepage">https://github.com/big-comm/bigfirewall</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-10"/>
+  </releases>
+</component>

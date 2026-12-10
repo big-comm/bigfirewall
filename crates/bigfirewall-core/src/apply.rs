@@ -60,7 +60,19 @@ pub struct Prepared {
 /// [`Error::Config`] for an invalid configuration, [`Error::Command`] when the
 /// kernel refuses the batch or the local network cannot be read.
 pub fn prepare(config_dir: &Path, system: &dyn System) -> Result<Prepared, Error> {
-    let source = Source::read(config_dir)?;
+    prepare_source(config_dir, Source::read(config_dir)?, system)
+}
+
+/// [`prepare`] for a source read elsewhere, such as text the window edited;
+/// `config_dir` names files in messages.
+///
+/// # Errors
+/// As [`prepare`].
+pub fn prepare_source(
+    config_dir: &Path,
+    source: Source,
+    system: &dyn System,
+) -> Result<Prepared, Error> {
     let config = source.parse(config_dir)?;
     let ruleset = ruleset::ruleset(&config);
     system.check(&ruleset::loadable(&ruleset, &system.lan()?))?;
@@ -80,12 +92,45 @@ pub fn prepare(config_dir: &Path, system: &dyn System) -> Result<Prepared, Error
 /// storing, arming the guard or loading, after which the running rules are
 /// the ones from before the call.
 pub fn apply(paths: &Paths, system: &dyn System, prepared: &Prepared) -> Result<u64, Error> {
+    apply_and_maybe_save(paths, system, prepared, false)
+}
+
+/// [`apply`] for a configuration edited elsewhere (the window): once it is
+/// loaded, its `firewall.toml` replaces the one in the configuration
+/// directory, durably, since the administrator may also edit it by hand.
+/// Nothing is written when the apply is refused.
+///
+/// # Errors
+/// As [`apply`], and [`Error::Io`] when writing the file fails; the guard
+/// then undoes the change.
+pub fn apply_and_save(
+    paths: &Paths,
+    system: &dyn System,
+    prepared: &Prepared,
+) -> Result<u64, Error> {
+    apply_and_maybe_save(paths, system, prepared, true)
+}
+
+fn apply_and_maybe_save(
+    paths: &Paths,
+    system: &dyn System,
+    prepared: &Prepared,
+    save: bool,
+) -> Result<u64, Error> {
     let store = Store::new(paths.state.clone());
     let _lock = store.lock()?;
     refuse_pending(&store)?;
     let generation = store.create(&prepared.source, &prepared.ruleset)?;
     let seconds = prepared.config.guard_timeout;
     guarded_load(&store, system, generation, seconds, &prepared.ruleset)?;
+    if save {
+        crate::store::write_atomic(
+            &paths.config,
+            crate::config::CONFIG_FILE,
+            prepared.source.config.as_bytes(),
+            true,
+        )?;
+    }
     Ok(generation)
 }
 
@@ -104,8 +149,9 @@ pub fn restore(paths: &Paths, system: &dyn System, generation: u64) -> Result<()
 
 fn refuse_pending(store: &Store) -> Result<(), Error> {
     match store.pending()? {
-        Some(pending) => Err(Error::State(format!(
-            "generation {pending} still waits for confirmation: run “bigfirewall confirm” to keep it or “bigfirewall rollback” to undo it"
+        Some(pending) => Err(Error::State(crate::tr!(
+            "generation {generation} still waits for confirmation: run “bigfirewall confirm” to keep it or “bigfirewall rollback” to undo it",
+            generation = pending
         ))),
         None => Ok(()),
     }
@@ -148,12 +194,14 @@ pub fn confirm(paths: &Paths, system: &dyn System, expected: Option<u64>) -> Res
     let _lock = store.lock()?;
     let generation = store
         .pending()?
-        .ok_or_else(|| Error::State("nothing waits for confirmation".to_owned()))?;
+        .ok_or_else(|| Error::State(crate::tr!("nothing waits for confirmation")))?;
     if let Some(expected) = expected
         && expected != generation
     {
-        return Err(Error::State(format!(
-            "generation {generation} waits for confirmation, not {expected}; check “bigfirewall status”"
+        return Err(Error::State(crate::tr!(
+            "generation {generation} waits for confirmation, not {expected}; check “bigfirewall status”",
+            generation = generation,
+            expected = expected
         )));
     }
     store.set_confirmed(generation)?;

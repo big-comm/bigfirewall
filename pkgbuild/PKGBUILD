@@ -2,8 +2,8 @@
 
 pkgname=bigfirewall
 pkgdesc="Firewall manager with automatic rollback, built on nftables"
-depends=('nftables' 'iproute2' 'systemd' 'gcc-libs' 'glibc')
-makedepends=('cargo' 'git')
+depends=('nftables' 'iproute2' 'systemd' 'polkit' 'gtk4>=1:4.24' 'libadwaita>=1:1.10' 'gcc-libs' 'glibc')
+makedepends=('cargo' 'git' 'gettext')
 optdepends=('networkmanager: keep the local network current as connections change')
 conflicts=('firewalld' 'ufw')
 pkgver=$(date +%y.%m.%d)
@@ -33,9 +33,25 @@ check() {
 package() {
 	cd "${srcdir}/${pkgname}"
 	install -Dm755 target/release/bigfirewall "${pkgdir}/usr/bin/bigfirewall"
+	install -Dm755 target/release/bigfirewall-gtk "${pkgdir}/usr/bin/bigfirewall-gtk"
 	install -Dm644 usr/lib/systemd/system/bigfirewall.service "${pkgdir}/usr/lib/systemd/system/bigfirewall.service"
 	install -Dm644 usr/lib/systemd/system/nftables.service.d/bigfirewall.conf "${pkgdir}/usr/lib/systemd/system/nftables.service.d/bigfirewall.conf"
 	install -Dm755 usr/lib/NetworkManager/dispatcher.d/50-bigfirewall "${pkgdir}/usr/lib/NetworkManager/dispatcher.d/50-bigfirewall"
+	install -Dm644 usr/share/icons/hicolor/scalable/apps/org.communitybig.bigfirewall.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/org.communitybig.bigfirewall.svg"
+	install -d "${pkgdir}/usr/share/applications" "${pkgdir}/usr/share/metainfo" "${pkgdir}/usr/share/polkit-1/actions"
+	msgfmt --desktop -d locale --template usr/share/applications/org.communitybig.bigfirewall.desktop -o "${pkgdir}/usr/share/applications/org.communitybig.bigfirewall.desktop"
+	msgfmt --xml -d locale --template usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml -o "${pkgdir}/usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml"
+	# msgfmt writes BCP 47 tags (pt-BR, zh-Hans-CN); polkit looks up the
+	# locale name (pt_BR, zh_CN), then the language.
+	msgfmt --xml -d locale --template usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy -o - |
+		sed -E 's/xml:lang="([a-z]+)(-[A-Z][a-z]{3})?-([A-Z]+)"/xml:lang="\1_\3"/' >"${pkgdir}/usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy"
+	local catalog language
+	for catalog in locale/*.po; do
+		language=${catalog##*/}
+		language=${language%.po}
+		install -d "${pkgdir}/usr/share/locale/${language}/LC_MESSAGES"
+		msgfmt --check -o "${pkgdir}/usr/share/locale/${language}/LC_MESSAGES/bigfirewall.mo" "$catalog"
+	done
 	install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 	install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
 }

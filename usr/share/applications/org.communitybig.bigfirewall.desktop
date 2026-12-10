@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Firewall
+Comment=Choose which connections can reach this computer
+Keywords=nftables;network;security;ports;BigFirewall;
+Exec=bigfirewall-gtk
+Icon=org.communitybig.bigfirewall
+Terminal=false
+StartupNotify=true
+Categories=GTK;System;Security;

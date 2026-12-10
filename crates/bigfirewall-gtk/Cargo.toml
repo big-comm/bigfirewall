@@ -1,0 +1,17 @@
+[package]
+name = "bigfirewall-gtk"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "bigfirewall-gtk"
+path = "src/main.rs"
+
+[dependencies]
+adw.workspace = true
+bigfirewall-core.workspace = true
+gtk.workspace = true
+toml_edit.workspace = true
+
+[lints]
+workspace = true

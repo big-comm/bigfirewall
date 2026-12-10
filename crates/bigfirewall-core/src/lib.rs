@@ -13,6 +13,7 @@
 //! - [`store`]: generations and the confirmed and pending pointers
 //! - [`apply`]: the guarded apply, confirm, rollback, restore, boot and safe mode
 //! - [`system`]: the programs it runs, behind the [`system::System`] seam
+//! - [`translation`]: gettext setup and the [`tr!`] and [`ntr!`] macros
 
 #![warn(missing_docs)]
 #![deny(
@@ -28,6 +29,7 @@ pub mod lan;
 pub mod ruleset;
 pub mod store;
 pub mod system;
+pub mod translation;
 
 use std::fmt;
 use std::io;
@@ -78,7 +80,7 @@ impl fmt::Display for Error {
             Self::Config { path, message } => write!(f, "{}: {message}", path.display()),
             Self::Io { context, source } => write!(f, "{context}: {source}"),
             Self::Command { program, stderr } => {
-                write!(f, "{program} failed")?;
+                f.write_str(&tr!("{program} failed", program = program))?;
                 if stderr.trim().is_empty() {
                     Ok(())
                 } else {

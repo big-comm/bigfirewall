@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use crate::Error;
+use crate::{Error, tr};
 
 /// Main configuration file, inside the configuration directory.
 pub const CONFIG_FILE: &str = "firewall.toml";
@@ -20,7 +20,8 @@ pub const RAW_DIR: &str = "raw";
 pub const DEFAULT_CONFIG: &str = include_str!("../default-firewall.toml");
 
 const BUILTIN_SERVICES: &str = include_str!("../services.toml");
-const MAX_CONFIG_BYTES: u64 = 1 << 20;
+/// Largest `firewall.toml` accepted.
+pub const MAX_CONFIG_BYTES: u64 = 1 << 20;
 const MAX_RAW_BYTES: u64 = 256 << 10;
 const MAX_RAW_FILES: usize = 64;
 /// Linux interface names hold at most 15 bytes (`IFNAMSIZ` minus the NUL).
@@ -53,25 +54,59 @@ impl Source {
     /// cap, is not UTF-8, a raw file name is not `[A-Za-z0-9._-]+.nft`, or there
     /// are more than 64 raw files; [`Error::Io`] when reading fails.
     pub fn read(dir: &Path) -> Result<Self, Error> {
-        let config_path = dir.join(CONFIG_FILE);
-        let config = read_capped(&config_path, MAX_CONFIG_BYTES)?;
+        let config = read_capped(&dir.join(CONFIG_FILE), MAX_CONFIG_BYTES)?;
+        Ok(Self {
+            config,
+            raw: Self::read_raw(dir)?,
+        })
+    }
+
+    /// `config` as the text of `firewall.toml`, with the raw blocks in `dir`:
+    /// a configuration edited elsewhere (the window) before it is written.
+    ///
+    /// # Errors
+    /// [`Error::Config`] when `config` exceeds the size cap or is not UTF-8, or a raw block is
+    /// refused as [`Source::read`] refuses it.
+    pub fn with_config(dir: &Path, config: Vec<u8>) -> Result<Self, Error> {
+        if u64::try_from(config.len()).map_or(true, |len| len > MAX_CONFIG_BYTES) {
+            return Err(config_error(
+                &dir.join(CONFIG_FILE),
+                &crate::tr!("larger than {count} bytes", count = MAX_CONFIG_BYTES),
+            ));
+        }
+        let config = String::from_utf8(config)
+            .map_err(|_| config_error(&dir.join(CONFIG_FILE), &crate::tr!("not UTF-8 text")))?;
+        Ok(Self {
+            config,
+            raw: Self::read_raw(dir)?,
+        })
+    }
+
+    fn read_raw(dir: &Path) -> Result<Vec<(String, String)>, Error> {
         let raw_dir = dir.join(RAW_DIR);
         let mut raw = Vec::new();
         let entries = match fs::read_dir(&raw_dir) {
             Ok(entries) => entries,
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                return Ok(Self { config, raw });
+                return Ok(raw);
             }
             Err(error) => {
-                return Err(Error::io(format!("reading {}", raw_dir.display()), error));
+                return Err(Error::io(
+                    crate::tr!("reading {path}", path = raw_dir.display()),
+                    error,
+                ));
             }
         };
         for entry in entries {
-            let entry =
-                entry.map_err(|e| Error::io(format!("reading {}", raw_dir.display()), e))?;
+            let entry = entry.map_err(|e| {
+                Error::io(crate::tr!("reading {path}", path = raw_dir.display()), e)
+            })?;
             let name = entry.file_name();
             let Some(name) = name.to_str() else {
-                return Err(config_error(&entry.path(), "file name is not UTF-8"));
+                return Err(config_error(
+                    &entry.path(),
+                    &crate::tr!("file name is not UTF-8"),
+                ));
             };
             if !name.ends_with(".nft") {
                 continue;
@@ -79,16 +114,19 @@ impl Source {
             if !valid_raw_file_name(name) {
                 return Err(config_error(
                     &entry.path(),
-                    "raw file names use only letters, digits, '.', '_' and '-'",
+                    &crate::tr!("raw file names use only letters, digits, '.', '_' and '-'"),
                 ));
             }
             if raw.len() >= MAX_RAW_FILES {
-                return Err(config_error(&raw_dir, "more than 64 raw files"));
+                return Err(config_error(
+                    &raw_dir,
+                    &crate::tr!("more than {count} raw files", count = MAX_RAW_FILES),
+                ));
             }
             raw.push((name.to_owned(), read_capped(&entry.path(), MAX_RAW_BYTES)?));
         }
         raw.sort_by(|a, b| a.0.cmp(&b.0));
-        Ok(Self { config, raw })
+        Ok(raw)
     }
 
     /// Parses and validates the source; `dir` only names files in messages.
@@ -97,7 +135,7 @@ impl Source {
     /// [`Error::Config`] naming the file and the rule, set or key that is wrong.
     pub fn parse(&self, dir: &Path) -> Result<Config, Error> {
         let config_path = dir.join(CONFIG_FILE);
-        let mut config = parse_config(&self.config).map_err(|m| config_error(&config_path, &m))?;
+        let mut config = parse_text(&self.config).map_err(|m| config_error(&config_path, &m))?;
         for (name, text) in &self.raw {
             let path = dir.join(RAW_DIR).join(name);
             let block = RawBlock::parse(name, text).map_err(|m| config_error(&path, &m))?;
@@ -108,16 +146,19 @@ impl Source {
 }
 
 fn read_capped(path: &Path, cap: u64) -> Result<String, Error> {
-    let file =
-        fs::File::open(path).map_err(|e| Error::io(format!("opening {}", path.display()), e))?;
+    let file = fs::File::open(path)
+        .map_err(|e| Error::io(crate::tr!("opening {path}", path = path.display()), e))?;
     let mut bytes = Vec::new();
     file.take(cap.saturating_add(1))
         .read_to_end(&mut bytes)
-        .map_err(|e| Error::io(format!("reading {}", path.display()), e))?;
+        .map_err(|e| Error::io(crate::tr!("reading {path}", path = path.display()), e))?;
     if u64::try_from(bytes.len()).map_or(true, |len| len > cap) {
-        return Err(config_error(path, &format!("larger than {cap} bytes")));
+        return Err(config_error(
+            path,
+            &crate::tr!("larger than {count} bytes", count = cap),
+        ));
     }
-    String::from_utf8(bytes).map_err(|_| config_error(path, "not UTF-8 text"))
+    String::from_utf8(bytes).map_err(|_| config_error(path, &crate::tr!("not UTF-8 text")))
 }
 
 fn config_error(path: &Path, message: &str) -> Error {
@@ -315,7 +356,7 @@ impl Network {
         };
         let address: IpAddr = address_text
             .parse()
-            .map_err(|_| format!("“{text}” is not an IP address or network"))?;
+            .map_err(|_| crate::tr!("“{text}” is not an IP address or network", text = text))?;
         let full = full_prefix(address);
         let prefix = match prefix_text {
             None => full,
@@ -323,12 +364,20 @@ impl Network {
                 .parse::<u8>()
                 .ok()
                 .filter(|prefix| *prefix <= full)
-                .ok_or_else(|| format!("“{text}” has a prefix outside 0 to {full}"))?,
+                .ok_or_else(|| {
+                    crate::tr!(
+                        "“{text}” has a prefix outside 0 to {full}",
+                        text = text,
+                        full = full
+                    )
+                })?,
         };
         let network = Self::containing(address, prefix);
         if network.address != address {
-            return Err(format!(
-                "“{text}” has host bits set; did you mean {network}?"
+            return Err(crate::tr!(
+                "“{text}” has host bits set; did you mean {network}?",
+                text = text,
+                network = network
             ));
         }
         Ok(network)
@@ -408,7 +457,12 @@ impl PortRange {
     /// A message when the protocol is not tcp or udp, a port is not 1 to
     /// 65535, or the range runs backwards.
     pub fn parse(text: &str) -> Result<Self, String> {
-        let wrong = || format!("“{text}” is not a port like 22/tcp or 1714-1764/udp");
+        let wrong = || {
+            crate::tr!(
+                "“{text}” is not a port like 22/tcp or 1714-1764/udp",
+                text = text
+            )
+        };
         let (ports, protocol) = text.split_once('/').ok_or_else(wrong)?;
         let protocol = match protocol {
             "tcp" => Protocol::Tcp,
@@ -424,7 +478,7 @@ impl PortRange {
             }
         };
         if first > last {
-            return Err(format!("“{text}” runs backwards"));
+            return Err(crate::tr!("“{text}” runs backwards", text = text));
         }
         Ok(Self {
             protocol,
@@ -464,8 +518,9 @@ impl Interface {
         if valid {
             Ok(Self(text.to_owned()))
         } else {
-            Err(format!(
-                "“{text}” is not an interface name: up to 15 letters, digits, '.', '_' or '-', optionally ending in '*'"
+            Err(crate::tr!(
+                "“{text}” is not an interface name: up to 15 letters, digits, '.', '_' or '-', optionally ending in '*'",
+                text = text
             ))
         }
     }
@@ -556,14 +611,18 @@ impl RawBlock {
             .map(str::trim_start)
             .and_then(|rest| rest.strip_prefix("anchor:"))
             .map(str::trim)
-            .ok_or("the first line must be “# anchor: <place>”")?;
+            .ok_or_else(|| crate::tr!("the first line must be “# anchor: <place>”"))?;
         let anchor = Anchor::NAMES
             .iter()
             .find(|(name, _)| *name == place)
             .map(|(_, anchor)| *anchor)
             .ok_or_else(|| {
                 let names: Vec<&str> = Anchor::NAMES.iter().map(|(name, _)| *name).collect();
-                format!("unknown anchor “{place}”; use one of {}", names.join(", "))
+                crate::tr!(
+                    "unknown anchor “{place}”; use one of {names}",
+                    place = place,
+                    names = names.join(", ")
+                )
             })?;
         let body: Vec<&str> = lines.collect();
         let body = body.join("\n");
@@ -590,7 +649,7 @@ fn check_braces(text: &str) -> Result<(), String> {
                 '}' if !in_string => {
                     depth = depth
                         .checked_sub(1)
-                        .ok_or("a '}' closes a brace the block did not open")?;
+                        .ok_or_else(|| crate::tr!("a '}' closes a brace the block did not open"))?;
                 }
                 _ => {}
             }
@@ -599,7 +658,7 @@ fn check_braces(text: &str) -> Result<(), String> {
     if depth == 0 {
         Ok(())
     } else {
-        Err("a '{' is never closed".to_owned())
+        Err(crate::tr!("a '{' is never closed"))
     }
 }
 
@@ -635,8 +694,10 @@ impl Default for GuardFile {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ServiceFile {
-    #[serde(rename = "title")]
-    _title: String,
+    /// What a person calls it; the window shows it. Built-in services take
+    /// theirs from [`builtin_service_title`], in the person's language.
+    #[serde(default, rename = "title")]
+    _title: Option<String>,
     ports: Vec<String>,
 }
 
@@ -706,11 +767,17 @@ pub fn builtin_services() -> BTreeMap<String, Vec<PortRange>> {
         .collect()
 }
 
-fn parse_config(text: &str) -> Result<Config, String> {
+/// Validates the text of `firewall.toml` alone, without raw blocks.
+///
+/// # Errors
+/// A message naming the rule, set or key that is wrong.
+pub fn parse_text(text: &str) -> Result<Config, String> {
     let file: ConfigFile = toml::from_str(text).map_err(|e| e.to_string())?;
     if !(MIN_GUARD_SECONDS..=MAX_GUARD_SECONDS).contains(&file.guard.timeout) {
-        return Err(format!(
-            "guard.timeout must be between {MIN_GUARD_SECONDS} and {MAX_GUARD_SECONDS} seconds"
+        return Err(crate::tr!(
+            "guard.timeout must be between {min} and {max} seconds",
+            min = MIN_GUARD_SECONDS,
+            max = MAX_GUARD_SECONDS
         ));
     }
     let trusted_interfaces = file
@@ -721,16 +788,19 @@ fn parse_config(text: &str) -> Result<Config, String> {
 
     let mut services = builtin_services();
     for (name, service) in &file.service {
-        check_name(name, "service")?;
-        let ports = parse_ports(&service.ports).map_err(|m| format!("service “{name}”: {m}"))?;
+        check_name(name)
+            .map_err(|m| crate::tr!("service “{name}”: {message}", name = name, message = m))?;
+        let ports = parse_ports(&service.ports)
+            .map_err(|m| crate::tr!("service “{name}”: {message}", name = name, message = m))?;
         services.insert(name.clone(), ports);
     }
 
     let mut sets = Vec::new();
     for set in &file.set {
-        let parsed = parse_set(set).map_err(|m| format!("set “{}”: {m}", set.name))?;
+        let parsed = parse_set(set)
+            .map_err(|m| crate::tr!("set “{name}”: {message}", name = set.name, message = m))?;
         if sets.iter().any(|s: &AddressSet| s.name == parsed.name) {
-            return Err(format!("set “{}” is defined twice", set.name));
+            return Err(crate::tr!("set “{name}” is defined twice", name = set.name));
         }
         sets.push(parsed);
     }
@@ -739,10 +809,10 @@ fn parse_config(text: &str) -> Result<Config, String> {
     let mut ids = BTreeSet::new();
     for rule in &file.rule {
         if !ids.insert(rule.id.as_str()) {
-            return Err(format!("rule id “{}” is used twice", rule.id));
+            return Err(crate::tr!("rule id “{id}” is used twice", id = rule.id));
         }
-        if let Some(parsed) =
-            parse_rule(rule, &services, &sets).map_err(|m| format!("rule “{}”: {m}", rule.id))?
+        if let Some(parsed) = parse_rule(rule, &services, &sets)
+            .map_err(|m| crate::tr!("rule “{id}”: {message}", id = rule.id, message = m))?
         {
             rules.push(parsed);
         }
@@ -758,7 +828,7 @@ fn parse_config(text: &str) -> Result<Config, String> {
     })
 }
 
-fn check_name(name: &str, what: &str) -> Result<(), String> {
+fn check_name(name: &str) -> Result<(), String> {
     let mut bytes = name.bytes();
     let valid = name.len() <= MAX_NAME_BYTES
         && bytes
@@ -768,8 +838,9 @@ fn check_name(name: &str, what: &str) -> Result<(), String> {
     if valid {
         Ok(())
     } else {
-        Err(format!(
-            "{what} name “{name}” must be up to 31 lowercase letters, digits and '-', starting with a letter or digit"
+        Err(crate::tr!(
+            "the name “{name}” must be up to 31 lowercase letters, digits and '-', starting with a letter or digit",
+            name = name
         ))
     }
 }
@@ -780,13 +851,12 @@ fn check_set_name(name: &str) -> Result<(), String> {
         && bytes.next().is_some_and(|b| b.is_ascii_lowercase())
         && bytes.all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
     if !valid {
-        return Err(
+        return Err(crate::tr!(
             "set names are up to 31 lowercase letters, digits and '_', starting with a letter"
-                .to_owned(),
-        );
+        ));
     }
     if RESERVED_SETS.contains(&name) {
-        return Err("this name is reserved for the local network".to_owned());
+        return Err(crate::tr!("this name is reserved for the local network"));
     }
     Ok(())
 }
@@ -802,7 +872,12 @@ fn parse_ports(ports: &[String]) -> Result<Vec<PortRange>, String> {
 }
 
 fn parse_duration(text: &str) -> Result<u32, String> {
-    let wrong = || format!("“{text}” is not a duration like 90s, 10m, 1h or 1d");
+    let wrong = || {
+        crate::tr!(
+            "“{text}” is not a duration like 90s, 10m, 1h or 1d",
+            text = text
+        )
+    };
     let (number, unit) = text
         .split_at_checked(text.len().saturating_sub(1))
         .ok_or_else(wrong)?;
@@ -825,13 +900,18 @@ fn parse_set(set: &SetFile) -> Result<AddressSet, String> {
     check_set_name(&set.name)?;
     let timeout = set.timeout.as_deref().map(parse_duration).transpose()?;
     if timeout.is_some() && !set.elements.is_empty() {
-        return Err("a set with a timeout only holds addresses added while running; its elements would expire".to_owned());
+        return Err(crate::tr!(
+            "a set with a timeout only holds addresses added while running; its elements would expire"
+        ));
     }
     let mut elements = Vec::new();
     for element in &set.elements {
         let network = Network::parse(element)?;
         if network.family() != set.family {
-            return Err(format!("{network} is not of the set's family"));
+            return Err(crate::tr!(
+                "{network} is not of the set's family",
+                network = network
+            ));
         }
         elements.push(network);
     }
@@ -855,7 +935,7 @@ fn parse_peer(peer: Option<&PeerFile>, sets: &[AddressSet]) -> Result<Peer, Stri
                 let set = sets
                     .iter()
                     .find(|s| s.name == name)
-                    .ok_or_else(|| format!("there is no set “{name}”"))?;
+                    .ok_or_else(|| crate::tr!("there is no set “{name}”", name = name))?;
                 Ok(Peer::Set {
                     name: set.name.clone(),
                     family: set.family,
@@ -866,10 +946,9 @@ fn parse_peer(peer: Option<&PeerFile>, sets: &[AddressSet]) -> Result<Peer, Stri
         }
         Some(PeerFile::List(list)) => {
             if list.is_empty() {
-                return Err(
+                return Err(crate::tr!(
                     "an empty address list matches nothing; leave the key out to match any address"
-                        .to_owned(),
-                );
+                ));
             }
             let mut networks = list
                 .iter()
@@ -888,12 +967,12 @@ fn parse_rule(
     services: &BTreeMap<String, Vec<PortRange>>,
     sets: &[AddressSet],
 ) -> Result<Option<Rule>, String> {
-    check_name(&rule.id, "rule")?;
+    check_name(&rule.id)?;
     let mut ports = match &rule.service {
         Some(name) => services
             .get(name)
             .cloned()
-            .ok_or_else(|| format!("there is no service “{name}”"))?,
+            .ok_or_else(|| crate::tr!("there is no service “{name}”", name = name))?,
         None => Vec::new(),
     };
     ports.extend(parse_ports(&rule.ports)?);
@@ -903,18 +982,22 @@ fn parse_rule(
     let to = parse_peer(rule.to.as_ref(), sets).map_err(|m| format!("to: {m}"))?;
     match rule.direction {
         Direction::Input if to != Peer::Any => {
-            return Err("an input rule has no “to”: the destination is this computer".to_owned());
+            return Err(crate::tr!(
+                "an input rule has no “to”: the destination is this computer"
+            ));
         }
         Direction::Output if from != Peer::Any => {
-            return Err("an output rule has no “from”: the source is this computer".to_owned());
+            return Err(crate::tr!(
+                "an output rule has no “from”: the source is this computer"
+            ));
         }
         Direction::Input | Direction::Forward | Direction::Output => {}
     }
     let families = from.families().and(to.families());
     if !families.v4 && !families.v6 {
-        return Err(
-            "“from” and “to” share no address family, so the rule matches nothing".to_owned(),
-        );
+        return Err(crate::tr!(
+            "“from” and “to” share no address family, so the rule matches nothing"
+        ));
     }
     let interface = rule
         .interface
@@ -988,6 +1071,29 @@ pub fn default_trusted_interfaces() -> Vec<Interface> {
         .collect()
 }
 
+/// The title of a built-in service, in the person's language.
+#[must_use]
+pub fn builtin_service_title(name: &str) -> Option<String> {
+    let title = match name {
+        "ssh" => tr!("Remote access (SSH)"),
+        "http" => tr!("Web server (HTTP)"),
+        "https" => tr!("Secure web server (HTTPS)"),
+        "samba" => tr!("File sharing (Samba)"),
+        "kdeconnect" => tr!("KDE Connect and GSConnect"),
+        "mdns" => tr!("Printer and device discovery (mDNS)"),
+        "ipp" => tr!("Printer sharing (IPP)"),
+        "syncthing" => tr!("Syncthing"),
+        "steam-lan" => tr!("Steam games on the local network"),
+        "minecraft" => tr!("Minecraft server"),
+        "vnc" => tr!("Remote desktop (VNC)"),
+        "rdp" => tr!("Remote desktop (RDP)"),
+        "jellyfin" => tr!("Jellyfin media server"),
+        "transmission" => tr!("BitTorrent (Transmission)"),
+        _ => return None,
+    };
+    Some(title)
+}
+
 /// Path of the configuration file inside `dir`.
 #[must_use]
 pub fn config_path(dir: &Path) -> PathBuf {
@@ -999,7 +1105,7 @@ mod tests {
     use super::*;
 
     fn parse(text: &str) -> Result<Config, String> {
-        parse_config(text)
+        parse_text(text)
     }
 
     #[test]
@@ -1007,6 +1113,9 @@ mod tests {
         let services = builtin_services();
         assert!(services.contains_key("ssh"));
         assert!(services.values().all(|ports| !ports.is_empty()));
+        for name in services.keys() {
+            assert!(builtin_service_title(name).is_some(), "{name} has no title");
+        }
     }
 
     #[test]

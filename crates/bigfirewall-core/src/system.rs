@@ -85,14 +85,16 @@ impl System for LiveSystem {
 
     fn arm_guard(&self, generation: u64, seconds: u32) -> Result<(), Error> {
         // A guard that cannot start its program would leave the change in place.
-        let present = self
-            .executable
-            .try_exists()
-            .map_err(|e| Error::io(format!("checking {}", self.executable.display()), e))?;
+        let present = self.executable.try_exists().map_err(|e| {
+            Error::io(
+                crate::tr!("checking {path}", path = self.executable.display()),
+                e,
+            )
+        })?;
         if !present {
-            return Err(Error::State(format!(
-                "the guard cannot run {}: it does not exist",
-                self.executable.display()
+            return Err(Error::State(crate::tr!(
+                "the guard cannot run {path}: it does not exist",
+                path = self.executable.display()
             )));
         }
         let timer = format!("{GUARD_UNIT}.timer");
@@ -129,7 +131,7 @@ impl System for LiveSystem {
         } else {
             Err(Error::Command {
                 program: format!("systemd-run {timer}"),
-                stderr: "the timer is not active after starting it".to_owned(),
+                stderr: crate::tr!("the timer is not active after starting it"),
             })
         }
     }
@@ -142,7 +144,7 @@ impl System for LiveSystem {
         if run_status("systemctl", ["is-active", "--quiet", timer.as_str()])? {
             Err(Error::Command {
                 program: format!("systemctl stop {timer}"),
-                stderr: "the timer is still active".to_owned(),
+                stderr: crate::tr!("the timer is still active"),
             })
         } else {
             Ok(())
@@ -172,7 +174,8 @@ pub fn check_ruleset(batch: &str) -> Result<(), Error> {
 /// # Errors
 /// [`Error::Io`] when `/proc/self` cannot be read.
 pub fn is_root() -> Result<bool, Error> {
-    let metadata = fs::metadata("/proc/self").map_err(|e| Error::io("reading /proc/self", e))?;
+    let metadata = fs::metadata("/proc/self")
+        .map_err(|e| Error::io(crate::tr!("reading {path}", path = "/proc/self"), e))?;
     Ok(metadata.uid() == 0)
 }
 
@@ -196,7 +199,7 @@ where
     if output.stdout.len() > MAX_OUTPUT_BYTES {
         return Err(Error::Command {
             program: program.to_owned(),
-            stderr: "printed more output than expected".to_owned(),
+            stderr: crate::tr!("printed more output than expected"),
         });
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
@@ -221,7 +224,7 @@ where
 {
     let start_error = |e: std::io::Error| Error::Command {
         program: program.to_owned(),
-        stderr: format!("could not start: {e}"),
+        stderr: crate::tr!("could not start: {error}", error = e),
     };
     #[expect(
         clippy::disallowed_methods,
@@ -249,7 +252,7 @@ where
         let output = child.wait_with_output().map_err(start_error)?;
         let written = writer.join().map_err(|_| Error::Command {
             program: program.to_owned(),
-            stderr: "writing its input panicked".to_owned(),
+            stderr: crate::tr!("writing its input panicked"),
         })?;
         // A child that exits early closes the pipe; its exit status says why.
         if let Err(error) = written
