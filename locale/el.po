@@ -1,0 +1,1086 @@
+# Greek translations for bigfirewall package.
+# Copyright (C) 2026 THE bigfirewall'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the bigfirewall package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bigfirewall\n"
+"Report-Msgid-Bugs-To: https://github.com/big-comm/bigfirewall/issues\n"
+"POT-Creation-Date: 2026-12-10 18:46-0300\n"
+"PO-Revision-Date: 2026-12-10 18:17-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"usage: bigfirewall COMMAND\n"
+"\n"
+"Commands:\n"
+"  init              write /etc/bigfirewall/firewall.toml with desktop defaults\n"
+"  check [dir]       validate the configuration (or the one in dir) and test it without applying\n"
+"  compile [dir]     print the nftables the configuration (or the one in dir) becomes\n"
+"  apply [--no-wait] load the configuration; the previous rules come back unless confirmed\n"
+"  apply --from-stdin  validate the firewall.toml given on standard input, write it and load it\n"
+"  confirm           keep the rules that wait for confirmation\n"
+"  rollback          bring back the confirmed rules now\n"
+"  restore <n>       load generation <n> again, waiting for confirmation\n"
+"  status            show what is loaded and what waits for confirmation\n"
+"  history           list stored generations\n"
+"  safe              load the safe rules until a change is confirmed\n"
+"  refresh-lan       update the local network after a network change\n"
+"  reload            load again what should run (after nftables.service replaced the rules)\n"
+"  boot              load the confirmed rules (run by bigfirewall.service)"
+msgstr ""
+"χρήση: bigfirewall ΕΝΤΟΛΗ\n"
+"\n"
+"Εντολές:\n"
+"  init              γράφει το /etc/bigfirewall/firewall.toml με τις προεπιλογές για επιτραπέζιους υπολογιστές\n"
+"  check [dir]       επικυρώνει τη διαμόρφωση (ή αυτή στον κατάλογο dir) και τη δοκιμάζει χωρίς να την εφαρμόσει\n"
+"  compile [dir]     εμφανίζει το nftables στο οποίο μετατρέπεται η διαμόρφωση (ή αυτή στον κατάλογο dir)\n"
+"  apply [--no-wait] φορτώνει τη διαμόρφωση· οι προηγούμενοι κανόνες επιστρέφουν αν δεν επιβεβαιωθεί\n"
+"  apply --from-stdin  επικυρώνει το firewall.toml από την τυπική είσοδο, το γράφει και το φορτώνει\n"
+"  confirm           διατηρεί τους κανόνες που περιμένουν επιβεβαίωση\n"
+"  rollback          επαναφέρει τώρα τους επιβεβαιωμένους κανόνες\n"
+"  restore <n>       φορτώνει ξανά τη γενιά <n>, σε αναμονή επιβεβαίωσης\n"
+"  status            δείχνει τι είναι φορτωμένο και τι περιμένει επιβεβαίωση\n"
+"  history           παραθέτει τις αποθηκευμένες γενιές\n"
+"  safe              φορτώνει τους ασφαλείς κανόνες μέχρι να επιβεβαιωθεί μια αλλαγή\n"
+"  refresh-lan       ενημερώνει το τοπικό δίκτυο μετά από αλλαγή δικτύου\n"
+"  reload            φορτώνει ξανά ό,τι πρέπει να ισχύει (αφού το nftables.service αντικατέστησε τους κανόνες)\n"
+"  boot              φορτώνει τους επιβεβαιωμένους κανόνες (εκτελείται από το bigfirewall.service)"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "through pkexec only “apply --from-stdin”, “confirm” and “rollback” run"
+msgstr ""
+"μέσω pkexec εκτελούνται μόνο τα «apply --from-stdin», «confirm» και "
+"«rollback»"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Kept generation {generation}; it loads at boot from now on."
+msgstr ""
+"Η γενιά {generation} διατηρήθηκε· από τώρα φορτώνεται κατά την εκκίνηση."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Generation {generation} is loaded. Run “bigfirewall confirm” within "
+"{seconds} seconds to keep it."
+msgstr ""
+"Η γενιά {generation} φορτώθηκε. Εκτελέστε «bigfirewall confirm» μέσα σε "
+"{seconds} δευτερόλεπτα για να τη διατηρήσετε."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"The safe rules are loaded: only answers, ping, containers, virtual machines "
+"and SSH from private networks come in."
+msgstr ""
+"Οι ασφαλείς κανόνες φορτώθηκαν: εισέρχονται μόνο απαντήσεις, ping, "
+"κοντέινερ, εικονικές μηχανές και SSH από ιδιωτικά δίκτυα."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"They load at every boot until you confirm a change: “bigfirewall restore "
+"<n>” then “bigfirewall confirm” (“bigfirewall history” lists the "
+"generations)."
+msgstr ""
+"Φορτώνονται σε κάθε εκκίνηση μέχρι να επιβεβαιώσετε μια αλλαγή: «bigfirewall"
+" restore <n>» και μετά «bigfirewall confirm» (το «bigfirewall history» "
+"παραθέτει τις γενιές)."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "finding the bigfirewall executable"
+msgstr "εύρεση του εκτελέσιμου αρχείου του bigfirewall"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "“{text}” is not a generation number"
+msgstr "Το «{text}» δεν είναι αριθμός γενιάς"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "this command needs root: sudo bigfirewall {command}"
+msgstr "αυτή η εντολή απαιτεί δικαιώματα root: sudo bigfirewall {command}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "creating {path}"
+msgstr "δημιουργία του {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{path} already exists; it was left as it is"
+msgstr "το {path} υπάρχει ήδη· παρέμεινε ως έχει"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "writing {path}"
+msgstr "εγγραφή του {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Wrote {path}. Review it, then run “sudo bigfirewall apply”."
+msgstr ""
+"Γράφτηκε το {path}. Ελέγξτε το και μετά εκτελέστε «sudo bigfirewall apply»."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "The configuration is valid and the kernel accepts it."
+msgstr "Η διαμόρφωση είναι έγκυρη και ο πυρήνας τη δέχεται."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Rules: {rules} · Sets: {sets} · Raw blocks: {raw}"
+msgstr "Κανόνες: {rules} · Σύνολα: {sets} · Ακατέργαστα μπλοκ: {raw}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"You are connected remotely: open a new connection and run “sudo bigfirewall "
+"confirm” there. If it cannot connect, the change undoes itself."
+msgstr ""
+"Είστε συνδεδεμένοι απομακρυσμένα: ανοίξτε μια νέα σύνδεση και εκτελέστε εκεί"
+" «sudo bigfirewall confirm». Αν δεν είναι δυνατή η σύνδεση, η αλλαγή "
+"αναιρείται από μόνη της."
+
+#. Translators: the word a person types to keep new firewall rules.
+#: crates/bigfirewall-cli/src/main.rs
+msgid "yes"
+msgstr "ναι"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Type “{answer}” to keep it: "
+msgstr "Πληκτρολογήστε «{answer}» για να τη διατηρήσετε: "
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Undoing the change."
+msgstr "Αναίρεση της αλλαγής."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No answer in time; undoing the change."
+msgstr "Δεν δόθηκε απάντηση εγκαίρως· αναίρεση της αλλαγής."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "reading the standard input"
+msgstr "ανάγνωση της τυπικής εισόδου"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Generation {generation} is loaded. The previous rules come back in {seconds}"
+" seconds unless you keep it."
+msgstr ""
+"Η γενιά {generation} φορτώθηκε. Οι προηγούμενοι κανόνες επιστρέφουν σε "
+"{seconds} δευτερόλεπτα, εκτός αν τη διατηρήσετε."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"Keep it with “bigfirewall confirm”, or undo it with “bigfirewall rollback”."
+msgstr ""
+"Διατηρήστε τη με «bigfirewall confirm» ή αναιρέστε τη με «bigfirewall "
+"rollback»."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Nothing waits for confirmation; the running rules stay."
+msgstr "Τίποτα δεν περιμένει επιβεβαίωση· οι τρέχοντες κανόνες παραμένουν."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "The confirmed rules (generation {generation}) are loaded."
+msgstr "Οι επιβεβαιωμένοι κανόνες (γενιά {generation}) φορτώθηκαν."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "The safe rules are loaded (safe mode is on)."
+msgstr "Οι ασφαλείς κανόνες φορτώθηκαν (η ασφαλής λειτουργία είναι ενεργή)."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No rules were ever confirmed, so the bigfirewall rules were removed."
+msgstr ""
+"Δεν επιβεβαιώθηκαν ποτέ κανόνες, οπότε οι κανόνες του bigfirewall "
+"αφαιρέθηκαν."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"The confirmed rules could not be loaded, so the safe rules are: {error}"
+msgstr ""
+"Οι επιβεβαιωμένοι κανόνες δεν ήταν δυνατό να φορτωθούν, οπότε φορτώθηκαν οι "
+"ασφαλείς κανόνες: {error}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Rules loaded: yes"
+msgstr "Φορτωμένοι κανόνες: ναι"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Rules loaded: no"
+msgstr "Φορτωμένοι κανόνες: όχι"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Loaded at boot: generation {generation}"
+msgstr "Φορτώνεται κατά την εκκίνηση: γενιά {generation}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Loaded at boot: nothing (no change was confirmed yet)"
+msgstr ""
+"Φορτώνεται κατά την εκκίνηση: τίποτα (δεν έχει επιβεβαιωθεί ακόμη καμία "
+"αλλαγή)"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Waiting for confirmation: generation {generation} (“bigfirewall confirm” "
+"keeps it, “bigfirewall rollback” undoes it)"
+msgstr ""
+"Σε αναμονή επιβεβαίωσης: γενιά {generation} (το «bigfirewall confirm» τη "
+"διατηρεί, το «bigfirewall rollback» την αναιρεί)"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Waiting for confirmation: nothing"
+msgstr "Σε αναμονή επιβεβαίωσης: τίποτα"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Safe mode: on; the safe rules load at boot until a change is confirmed"
+msgstr ""
+"Ασφαλής λειτουργία: ενεργή· οι ασφαλείς κανόνες φορτώνονται κατά την "
+"εκκίνηση μέχρι να επιβεβαιωθεί μια αλλαγή"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No generations yet: “sudo bigfirewall apply” stores the first."
+msgstr ""
+"Δεν υπάρχουν ακόμη γενιές: το «sudo bigfirewall apply» αποθηκεύει την πρώτη."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "waiting for confirmation"
+msgstr "σε αναμονή επιβεβαίωσης"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "loaded at boot"
+msgstr "φορτώνεται κατά την εκκίνηση"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} second ago"
+msgid_plural "{n} seconds ago"
+msgstr[0] "πριν από {n} δευτερόλεπτο"
+msgstr[1] "πριν από {n} δευτερόλεπτα"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "πριν από {n} λεπτό"
+msgstr[1] "πριν από {n} λεπτά"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "πριν από {n} ώρα"
+msgstr[1] "πριν από {n} ώρες"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "πριν από {n} ημέρα"
+msgstr[1] "πριν από {n} ημέρες"
+
+#: crates/bigfirewall-cli/src/main.rs crates/bigfirewall-gtk/src/draft.rs
+#: crates/bigfirewall-gtk/src/running.rs
+#, rust-format
+msgid "reading {path}"
+msgstr "ανάγνωση του {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{word} is on the kernel command line."
+msgstr "Το {word} υπάρχει στη γραμμή εντολών του πυρήνα."
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote access (SSH)"
+msgstr "Απομακρυσμένη πρόσβαση (SSH)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Web server (HTTP)"
+msgstr "Διακομιστής ιστού (HTTP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Secure web server (HTTPS)"
+msgstr "Ασφαλής διακομιστής ιστού (HTTPS)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "File sharing (Samba)"
+msgstr "Κοινή χρήση αρχείων (Samba)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "KDE Connect and GSConnect"
+msgstr "KDE Connect και GSConnect"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Printer and device discovery (mDNS)"
+msgstr "Εντοπισμός εκτυπωτών και συσκευών (mDNS)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Printer sharing (IPP)"
+msgstr "Κοινή χρήση εκτυπωτών (IPP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Syncthing"
+msgstr "Syncthing"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Steam games on the local network"
+msgstr "Παιχνίδια Steam στο τοπικό δίκτυο"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Minecraft server"
+msgstr "Διακομιστής Minecraft"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote desktop (VNC)"
+msgstr "Απομακρυσμένη επιφάνεια εργασίας (VNC)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote desktop (RDP)"
+msgstr "Απομακρυσμένη επιφάνεια εργασίας (RDP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Jellyfin media server"
+msgstr "Διακομιστής πολυμέσων Jellyfin"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "BitTorrent (Transmission)"
+msgstr "BitTorrent (Transmission)"
+
+#: crates/bigfirewall-core/src/lib.rs
+#, rust-format
+msgid "{program} failed"
+msgstr "Το {program} απέτυχε"
+
+#: crates/bigfirewall-gtk/src/admin.rs
+#, rust-format
+msgid "Could not start {program}: {error}"
+msgstr "Δεν ήταν δυνατή η εκκίνηση του {program}: {error}"
+
+#: crates/bigfirewall-gtk/src/admin.rs
+#, rust-format
+msgid "The command “bigfirewall {command}” failed."
+msgstr "Η εντολή «bigfirewall {command}» απέτυχε."
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Other ports…"
+msgstr "Άλλες θύρες…"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "Anywhere"
+msgstr "Οπουδήποτε"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/overview.rs
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Local network"
+msgstr "Τοπικό δίκτυο"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Some addresses…"
+msgstr "Ορισμένες διευθύνσεις…"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "List “{name}”"
+msgstr "Λίστα «{name}»"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Decision"
+msgstr "Απόφαση"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Service"
+msgstr "Υπηρεσία"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Ports, like 8080/tcp, 27015-27030/udp"
+msgstr "Θύρες, π.χ. 8080/tcp, 27015-27030/udp"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Where from"
+msgstr "Από πού"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Addresses or networks, like 192.168.1.20, 10.0.0.0/8"
+msgstr "Διευθύνσεις ή δίκτυα, π.χ. 192.168.1.20, 10.0.0.0/8"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "any connection"
+msgstr "οποιαδήποτε σύνδεση"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Save rule"
+msgstr "Αποθήκευση κανόνα"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/rules.rs
+msgid "Add rule"
+msgstr "Προσθήκη κανόνα"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Connection"
+msgstr "Σύνδεση"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/rules.rs
+msgid "on"
+msgstr "μέσω"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "How it looks in nftables"
+msgstr "Πώς φαίνεται στο nftables"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Edit rule"
+msgstr "Επεξεργασία κανόνα"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "New rule"
+msgstr "Νέος κανόνας"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "This rule cannot be saved yet"
+msgstr "Αυτός ο κανόνας δεν μπορεί να αποθηκευτεί ακόμη"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Use the local network only"
+msgstr "Μόνο από το τοπικό δίκτυο"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Remote control will be open to the internet"
+msgstr "Ο απομακρυσμένος έλεγχος θα είναι ανοιχτός στο διαδίκτυο"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid ""
+"Anyone can try to guess your password. Allow it from the local network only."
+msgstr ""
+"Οποιοσδήποτε μπορεί να προσπαθήσει να μαντέψει τον κωδικό πρόσβασής σας. "
+"Επιτρέψτε τον μόνο από το τοπικό δίκτυο."
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "The rule is valid"
+msgstr "Ο κανόνας είναι έγκυρος"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "It takes effect when you apply the changes."
+msgstr "Τίθεται σε ισχύ όταν εφαρμόσετε τις αλλαγές."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The state of the firewall could not be read"
+msgstr "Δεν ήταν δυνατή η ανάγνωση της κατάστασης του τείχους προστασίας"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "This computer accepts connections from anywhere"
+msgstr "Αυτός ο υπολογιστής δέχεται συνδέσεις από οπουδήποτε"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"Turn on protection to block connections that arrive without you asking. "
+"Websites, games, virtual machines and containers keep working."
+msgstr ""
+"Ενεργοποιήστε την προστασία για να αποκλείονται οι συνδέσεις που φτάνουν "
+"χωρίς να τις ζητήσετε. Ιστότοποι, παιχνίδια, εικονικές μηχανές και κοντέινερ"
+" συνεχίζουν να λειτουργούν."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Turn on protection"
+msgstr "Ενεργοποίηση προστασίας"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "New rules wait for confirmation"
+msgstr "Οι νέοι κανόνες περιμένουν επιβεβαίωση"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Unless you keep them, the previous rules come back on their own."
+msgstr ""
+"Αν δεν τους διατηρήσετε, οι προηγούμενοι κανόνες επιστρέφουν αυτόματα."
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/ui.rs
+msgid "Go back to the previous rules"
+msgstr "Επιστροφή στους προηγούμενους κανόνες"
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/ui.rs
+msgid "Keep the new rules"
+msgstr "Διατήρηση των νέων κανόνων"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The safe rules are on"
+msgstr "Οι ασφαλείς κανόνες είναι ενεργοί"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"Only replies, ping, containers, virtual machines and SSH from private "
+"networks come in, also after a restart. Apply your rules to leave safe mode."
+msgstr ""
+"Εισέρχονται μόνο απαντήσεις, ping, κοντέινερ, εικονικές μηχανές και SSH από "
+"ιδιωτικά δίκτυα, ακόμη και μετά από επανεκκίνηση. Εφαρμόστε τους κανόνες σας"
+" για να βγείτε από την ασφαλή λειτουργία."
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/review.rs
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Review changes"
+msgstr "Έλεγχος αλλαγών"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Protected"
+msgstr "Προστατευμένο"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Connections that arrive from outside only reach what you allowed."
+msgstr "Οι συνδέσεις που έρχονται απ’ έξω φτάνουν μόνο σε ό,τι επιτρέψατε."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Situation"
+msgstr "Κατάσταση"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Who can reach this computer"
+msgstr "Ποιος μπορεί να φτάσει σε αυτόν τον υπολογιστή"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"What your rules allow in. Containers, virtual machines and VPN interfaces "
+"are always trusted."
+msgstr ""
+"Τι αφήνουν να μπει οι κανόνες σας. Τα κοντέινερ, οι εικονικές μηχανές και οι"
+" διεπαφές VPN είναι πάντα αξιόπιστα."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Internet"
+msgstr "Διαδίκτυο"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Containers, VMs and VPN"
+msgstr "Κοντέινερ, εικονικές μηχανές και VPN"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Anywhere outside this network"
+msgstr "Οπουδήποτε εκτός αυτού του δικτύου"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The network this computer is on"
+msgstr "Το δίκτυο στο οποίο βρίσκεται αυτός ο υπολογιστής"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Trusted interfaces"
+msgstr "Αξιόπιστες διεπαφές"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Nothing: no rule lets connections in."
+msgstr "Τίποτα: κανένας κανόνας δεν αφήνει συνδέσεις να μπουν."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+#, rust-format
+msgid "only on {interface}"
+msgstr "μόνο μέσω {interface}"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Allowed"
+msgstr "Επιτρέπεται"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Blocked"
+msgstr "Αποκλείεται"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Listed addresses"
+msgstr "Διευθύνσεις από λίστα"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The firewall did not change"
+msgstr "Το τείχος προστασίας δεν άλλαξε"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Back"
+msgstr "Πίσω"
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid "Apply {n} change"
+msgid_plural "Apply {n} changes"
+msgstr[0] "Εφαρμογή {n} αλλαγής"
+msgstr[1] "Εφαρμογή {n} αλλαγών"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Nothing to apply"
+msgstr "Τίποτα για εφαρμογή"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The rules you see are the rules that run."
+msgstr "Οι κανόνες που βλέπετε είναι οι κανόνες που ισχύουν."
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid ""
+"After applying, you have {seconds} seconds to confirm that everything works."
+" Without confirmation, the current rules come back on their own."
+msgstr ""
+"Μετά την εφαρμογή, έχετε {seconds} δευτερόλεπτα για να επιβεβαιώσετε ότι όλα"
+" λειτουργούν. Χωρίς επιβεβαίωση, οι τρέχοντες κανόνες επιστρέφουν αυτόματα."
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Stops reaching this computer"
+msgstr "Παύει να φτάνει σε αυτόν τον υπολογιστή"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Starts reaching this computer"
+msgstr "Αρχίζει να φτάνει σε αυτόν τον υπολογιστή"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Other changes"
+msgstr "Άλλες αλλαγές"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Checks"
+msgstr "Έλεγχοι"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The rules are written correctly"
+msgstr "Οι κανόνες είναι γραμμένοι σωστά"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The system accepts them"
+msgstr "Το σύστημα τους δέχεται"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Checked by the kernel without applying"
+msgstr "Ελέγχθηκε από τον πυρήνα χωρίς εφαρμογή"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Not checked: fix the rules first"
+msgstr "Δεν ελέγχθηκε: διορθώστε πρώτα τους κανόνες"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The check stopped unexpectedly"
+msgstr "Ο έλεγχος σταμάτησε απροσδόκητα"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Passed"
+msgstr "Επιτυχία"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Failed"
+msgstr "Αποτυχία"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "See the nftables script"
+msgstr "Προβολή του σεναρίου nftables"
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid "Table inet bigfirewall · lines removed: {removed} · added: {added}"
+msgstr ""
+"Πίνακας inet bigfirewall · γραμμές που αφαιρέθηκαν: {removed} · προστέθηκαν:"
+" {added}"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Difference in the script"
+msgstr "Διαφορά στο σενάριο"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Incoming"
+msgstr "Εισερχόμενες"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Outgoing"
+msgstr "Εξερχόμενες"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Routing"
+msgstr "Δρομολόγηση"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Show the nftables of each rule (Ctrl+L)"
+msgstr "Εμφάνιση του nftables κάθε κανόνα (Ctrl+L)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Your rules"
+msgstr "Οι κανόνες σας"
+
+#: crates/bigfirewall-gtk/src/rules.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "The first rule that matches a connection decides."
+msgstr "Αποφασίζει ο πρώτος κανόνας που ταιριάζει με μια σύνδεση."
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "No rules yet"
+msgstr "Δεν υπάρχουν ακόμη κανόνες"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Add one with the button at the top."
+msgstr "Προσθέστε έναν με το κουμπί στο επάνω μέρος."
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Essential rules"
+msgstr "Βασικοί κανόνες"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid ""
+"Replies to what you opened, this computer itself, IPv6 and automatic "
+"addresses (DHCP)"
+msgstr ""
+"Απαντήσεις σε ό,τι ανοίξατε, ο ίδιος ο υπολογιστής, IPv6 και αυτόματες "
+"διευθύνσεις (DHCP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Replies to connections this computer opened"
+msgstr "Απαντήσεις σε συνδέσεις που άνοιξε αυτός ο υπολογιστής"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Programs on this computer talking to each other"
+msgstr "Προγράμματα αυτού του υπολογιστή που επικοινωνούν μεταξύ τους"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Network diagnostics and IPv6 (ICMP)"
+msgstr "Διαγνωστικά δικτύου και IPv6 (ICMP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Automatic network address (DHCP)"
+msgstr "Αυτόματη διεύθυνση δικτύου (DHCP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "always on"
+msgstr "πάντα ενεργός"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "Rule {n}"
+msgstr "Κανόνας {n}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "Turn {rule} on or off"
+msgstr "Ενεργοποίηση ή απενεργοποίηση: {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "# turned off: not in the firewall"
+msgstr "# απενεργοποιημένος: εκτός τείχους προστασίας"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "nftables of {rule}"
+msgstr "nftables: {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Edit…"
+msgstr "Επεξεργασία…"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Move up"
+msgstr "Μετακίνηση πάνω"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Move down"
+msgstr "Μετακίνηση κάτω"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Remove"
+msgstr "Αφαίρεση"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "More actions: {rule}"
+msgstr "Περισσότερες ενέργειες: {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Connections this computer starts that match no rule"
+msgstr ""
+"Συνδέσεις που ξεκινά αυτός ο υπολογιστής και δεν ταιριάζουν με κανέναν "
+"κανόνα"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Allowing them is what most desktops need"
+msgstr ""
+"Οι περισσότεροι επιτραπέζιοι υπολογιστές χρειάζονται να επιτρέπονται αυτές "
+"οι συνδέσεις"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Connections that match no rule"
+msgstr "Συνδέσεις που δεν ταιριάζουν με κανέναν κανόνα"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid ""
+"Block: who tried gets no answer. Refuse: who tried learns it was refused."
+msgstr ""
+"Αποκλεισμός: όποιος προσπάθησε δεν λαμβάνει απάντηση. Απόρριψη: όποιος "
+"προσπάθησε μαθαίνει ότι απορρίφθηκε."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Allow"
+msgstr "Αποδοχή"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Block"
+msgstr "Αποκλεισμός"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Refuse"
+msgstr "Απόρριψη"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "ports {ports}"
+msgstr "θύρες {ports}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "everything"
+msgstr "όλα"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "to"
+msgstr "προς"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "from"
+msgstr "από"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Any computer, including on the internet,"
+msgstr "Όλοι οι υπολογιστές, ακόμη και στο διαδίκτυο,"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Computers on the local network"
+msgstr "Οι υπολογιστές στο τοπικό δίκτυο"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "The computers at {addresses}"
+msgstr "Οι υπολογιστές στις διευθύνσεις {addresses}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "The computers in the list “{name}”"
+msgstr "Οι υπολογιστές της λίστας «{name}»"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "anywhere"
+msgstr "οπουδήποτε"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "on the local network"
+msgstr "στο τοπικό δίκτυο"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "at {addresses}"
+msgstr "στις διευθύνσεις {addresses}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "in the list “{name}”"
+msgstr "στη λίστα «{name}»"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} can connect to {what} on this computer."
+msgstr "{who} μπορούν να συνδεθούν σε αυτόν τον υπολογιστή για: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} cannot connect to {what} on this computer."
+msgstr "{who} δεν μπορούν να συνδεθούν σε αυτόν τον υπολογιστή για: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "This computer can reach {what} {destination}."
+msgstr "Αυτός ο υπολογιστής μπορεί να συνδεθεί {destination} για: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "This computer cannot reach {what} {destination}."
+msgstr "Αυτός ο υπολογιστής δεν μπορεί να συνδεθεί {destination} για: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} can reach {what} through this computer."
+msgstr "{who} μπορούν να φτάσουν μέσω αυτού του υπολογιστή σε: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} cannot reach {what} through this computer."
+msgstr "{who} δεν μπορούν να φτάσουν μέσω αυτού του υπολογιστή σε: {what}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "Changed from: {before}"
+msgstr "Πριν: {before}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "The order of the rules changes"
+msgstr "Η σειρά των κανόνων αλλάζει"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "Connections that match no rule: {verdict}"
+msgstr "Συνδέσεις που δεν ταιριάζουν με κανέναν κανόνα: {verdict}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "The default for incoming connections"
+msgstr "Η προεπιλογή για τις εισερχόμενες συνδέσεις"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Rule removed or turned off"
+msgstr "Ο κανόνας αφαιρέθηκε ή απενεργοποιήθηκε"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{verdict} {what} {preposition} {place}"
+msgstr "{verdict}: {what} {preposition} {place}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{rule} on {interface}"
+msgstr "{rule} μέσω {interface}"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid "Firewall"
+msgstr "Τείχος προστασίας"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The configuration could not be read"
+msgstr "Δεν ήταν δυνατή η ανάγνωση της διαμόρφωσης"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Overview"
+msgstr "Επισκόπηση"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Rules"
+msgstr "Κανόνες"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "About BigFirewall"
+msgstr "Σχετικά με το BigFirewall"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Main menu"
+msgstr "Κύριο μενού"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Protect this computer with rules you can read, and never lose the connection"
+" over a bad change."
+msgstr ""
+"Προστατέψτε αυτόν τον υπολογιστή με κανόνες που μπορείτε να διαβάσετε και μη"
+" χάσετε ποτέ τη σύνδεση εξαιτίας μιας λανθασμένης αλλαγής."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#, rust-format
+msgid "{n} change not applied yet"
+msgid_plural "{n} changes not applied yet"
+msgstr[0] "{n} αλλαγή δεν έχει εφαρμοστεί ακόμη"
+msgstr[1] "{n} αλλαγές δεν έχουν εφαρμοστεί ακόμη"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Close"
+msgstr "Κλείσιμο"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The rules were not applied"
+msgstr "Οι κανόνες δεν εφαρμόστηκαν"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The new rules were not kept"
+msgstr "Οι νέοι κανόνες δεν διατηρήθηκαν"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules did not come back"
+msgstr "Οι προηγούμενοι κανόνες δεν επανήλθαν"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Keep the new rules?"
+msgstr "Διατήρηση των νέων κανόνων;"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "If you do not answer, the previous rules come back on their own."
+msgstr "Αν δεν απαντήσετε, οι προηγούμενοι κανόνες επιστρέφουν αυτόματα."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#, rust-format
+msgid "The previous rules come back in {n} second"
+msgid_plural "The previous rules come back in {n} seconds"
+msgstr[0] "Οι προηγούμενοι κανόνες επιστρέφουν σε {n} δευτερόλεπτο"
+msgstr[1] "Οι προηγούμενοι κανόνες επιστρέφουν σε {n} δευτερόλεπτα"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "New rules kept"
+msgstr "Οι νέοι κανόνες διατηρήθηκαν"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "They stay in effect after a restart."
+msgstr "Παραμένουν σε ισχύ μετά από επανεκκίνηση."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules are back"
+msgstr "Οι προηγούμενοι κανόνες ισχύουν ξανά"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Your edits are still here: review them and apply again when you are ready."
+msgstr ""
+"Οι επεξεργασίες σας είναι ακόμη εδώ: ελέγξτε τις και εφαρμόστε τις ξανά όταν"
+" είστε έτοιμοι."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules came back"
+msgstr "Οι προηγούμενοι κανόνες επανήλθαν"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Nobody confirmed the new rules in time, so nothing was kept. Your edits are "
+"still here."
+msgstr ""
+"Κανείς δεν επιβεβαίωσε εγκαίρως τους νέους κανόνες, οπότε δεν διατηρήθηκε "
+"τίποτα. Οι επεξεργασίες σας είναι ακόμη εδώ."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "See the overview"
+msgstr "Προβολή της επισκόπησης"
+
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid "Choose which connections can reach this computer"
+msgstr "Επιλέξτε ποιες συνδέσεις μπορούν να φτάσουν σε αυτόν τον υπολογιστή"
+
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+msgid "nftables;network;security;ports;BigFirewall;"
+msgstr "nftables;δίκτυο;ασφάλεια;θύρες;BigFirewall;firewall;"
+
+#: usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy
+msgid "Change the firewall rules"
+msgstr "Αλλαγή των κανόνων του τείχους προστασίας"
+
+#: usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy
+msgid "Authentication is required to change the firewall rules"
+msgstr ""
+"Απαιτείται πιστοποίηση για την αλλαγή των κανόνων του τείχους προστασίας"
+
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid ""
+"BigFirewall protects this computer with rules written as plain sentences, "
+"shows the nftables each rule becomes, and never leaves you without a "
+"connection over a bad change: unless you confirm a change in time, the "
+"previous rules come back on their own."
+msgstr ""
+"Το BigFirewall προστατεύει αυτόν τον υπολογιστή με κανόνες γραμμένους ως "
+"απλές προτάσεις, δείχνει το nftables στο οποίο μετατρέπεται κάθε κανόνας και"
+" δεν σας αφήνει ποτέ χωρίς σύνδεση εξαιτίας μιας λανθασμένης αλλαγής: αν δεν"
+" επιβεβαιώσετε μια αλλαγή εγκαίρως, οι προηγούμενοι κανόνες επιστρέφουν "
+"αυτόματα."
+
+#~ msgid "Sharing printers (IPP)"
+#~ msgstr "Κοινή χρήση εκτυπωτών (IPP)"

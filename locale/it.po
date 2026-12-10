@@ -1,0 +1,1080 @@
+# Italian translations for bigfirewall package.
+# Copyright (C) 2026 THE bigfirewall'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the bigfirewall package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bigfirewall\n"
+"Report-Msgid-Bugs-To: https://github.com/big-comm/bigfirewall/issues\n"
+"POT-Creation-Date: 2026-12-10 18:46-0300\n"
+"PO-Revision-Date: 2026-12-10 18:17-0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"usage: bigfirewall COMMAND\n"
+"\n"
+"Commands:\n"
+"  init              write /etc/bigfirewall/firewall.toml with desktop defaults\n"
+"  check [dir]       validate the configuration (or the one in dir) and test it without applying\n"
+"  compile [dir]     print the nftables the configuration (or the one in dir) becomes\n"
+"  apply [--no-wait] load the configuration; the previous rules come back unless confirmed\n"
+"  apply --from-stdin  validate the firewall.toml given on standard input, write it and load it\n"
+"  confirm           keep the rules that wait for confirmation\n"
+"  rollback          bring back the confirmed rules now\n"
+"  restore <n>       load generation <n> again, waiting for confirmation\n"
+"  status            show what is loaded and what waits for confirmation\n"
+"  history           list stored generations\n"
+"  safe              load the safe rules until a change is confirmed\n"
+"  refresh-lan       update the local network after a network change\n"
+"  reload            load again what should run (after nftables.service replaced the rules)\n"
+"  boot              load the confirmed rules (run by bigfirewall.service)"
+msgstr ""
+"uso: bigfirewall COMANDO\n"
+"\n"
+"Comandi:\n"
+"  init              scrive /etc/bigfirewall/firewall.toml con le impostazioni predefinite per il desktop\n"
+"  check [dir]       convalida la configurazione (o quella in dir) e la prova senza applicarla\n"
+"  compile [dir]     mostra il nftables in cui si traduce la configurazione (o quella in dir)\n"
+"  apply [--no-wait] carica la configurazione; senza conferma tornano le regole precedenti\n"
+"  apply --from-stdin  convalida il firewall.toml ricevuto sullo standard input, lo scrive e lo carica\n"
+"  confirm           mantiene le regole in attesa di conferma\n"
+"  rollback          ripristina subito le regole confermate\n"
+"  restore <n>       ricarica la generazione <n>, in attesa di conferma\n"
+"  status            mostra cosa è caricato e cosa attende conferma\n"
+"  history           elenca le generazioni salvate\n"
+"  safe              carica le regole sicure finché non viene confermata una modifica\n"
+"  refresh-lan       aggiorna la rete locale dopo un cambio di rete\n"
+"  reload            ricarica ciò che deve essere attivo (dopo che nftables.service ha sostituito le regole)\n"
+"  boot              carica le regole confermate (eseguito da bigfirewall.service)"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "through pkexec only “apply --from-stdin”, “confirm” and “rollback” run"
+msgstr ""
+"tramite pkexec vengono eseguiti solo “apply --from-stdin”, “confirm” e "
+"“rollback”"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Kept generation {generation}; it loads at boot from now on."
+msgstr ""
+"Generazione {generation} mantenuta; d'ora in poi viene caricata all'avvio."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Generation {generation} is loaded. Run “bigfirewall confirm” within "
+"{seconds} seconds to keep it."
+msgstr ""
+"La generazione {generation} è caricata. Esegui “bigfirewall confirm” entro "
+"{seconds} secondi per mantenerla."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"The safe rules are loaded: only answers, ping, containers, virtual machines "
+"and SSH from private networks come in."
+msgstr ""
+"Le regole sicure sono caricate: entrano solo risposte, ping, container, "
+"macchine virtuali e SSH dalle reti private."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"They load at every boot until you confirm a change: “bigfirewall restore "
+"<n>” then “bigfirewall confirm” (“bigfirewall history” lists the "
+"generations)."
+msgstr ""
+"Vengono caricate a ogni avvio finché non confermi una modifica: “bigfirewall"
+" restore <n>” e poi “bigfirewall confirm” (“bigfirewall history” elenca le "
+"generazioni)."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "finding the bigfirewall executable"
+msgstr "ricerca dell'eseguibile di bigfirewall"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "“{text}” is not a generation number"
+msgstr "“{text}” non è un numero di generazione"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "this command needs root: sudo bigfirewall {command}"
+msgstr ""
+"questo comando richiede i privilegi di root: sudo bigfirewall {command}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "creating {path}"
+msgstr "creazione di {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{path} already exists; it was left as it is"
+msgstr "{path} esiste già; è stato lasciato com'è"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "writing {path}"
+msgstr "scrittura di {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Wrote {path}. Review it, then run “sudo bigfirewall apply”."
+msgstr "{path} scritto. Controllalo, poi esegui “sudo bigfirewall apply”."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "The configuration is valid and the kernel accepts it."
+msgstr "La configurazione è valida e il kernel la accetta."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Rules: {rules} · Sets: {sets} · Raw blocks: {raw}"
+msgstr "Regole: {rules} · Insiemi: {sets} · Blocchi grezzi: {raw}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"You are connected remotely: open a new connection and run “sudo bigfirewall "
+"confirm” there. If it cannot connect, the change undoes itself."
+msgstr ""
+"Sei connesso da remoto: apri una nuova connessione ed esegui lì “sudo "
+"bigfirewall confirm”. Se non riesce a connettersi, la modifica si annulla da"
+" sola."
+
+#. Translators: the word a person types to keep new firewall rules.
+#: crates/bigfirewall-cli/src/main.rs
+msgid "yes"
+msgstr "sì"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Type “{answer}” to keep it: "
+msgstr "Digita “{answer}” per mantenerla: "
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Undoing the change."
+msgstr "Annullamento della modifica."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No answer in time; undoing the change."
+msgstr "Nessuna risposta in tempo; annullamento della modifica."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "reading the standard input"
+msgstr "lettura dello standard input"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Generation {generation} is loaded. The previous rules come back in {seconds}"
+" seconds unless you keep it."
+msgstr ""
+"La generazione {generation} è caricata. Le regole precedenti tornano tra "
+"{seconds} secondi, a meno che tu non la mantenga."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid ""
+"Keep it with “bigfirewall confirm”, or undo it with “bigfirewall rollback”."
+msgstr ""
+"Mantienila con “bigfirewall confirm” oppure annullala con “bigfirewall "
+"rollback”."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Nothing waits for confirmation; the running rules stay."
+msgstr "Niente è in attesa di conferma; le regole in uso restano."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "The confirmed rules (generation {generation}) are loaded."
+msgstr "Le regole confermate (generazione {generation}) sono caricate."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "The safe rules are loaded (safe mode is on)."
+msgstr "Le regole sicure sono caricate (la modalità sicura è attiva)."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No rules were ever confirmed, so the bigfirewall rules were removed."
+msgstr ""
+"Nessuna regola è mai stata confermata, quindi le regole di bigfirewall sono "
+"state rimosse."
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"The confirmed rules could not be loaded, so the safe rules are: {error}"
+msgstr ""
+"Impossibile caricare le regole confermate, quindi sono state caricate le "
+"regole sicure: {error}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Rules loaded: yes"
+msgstr "Regole caricate: sì"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Rules loaded: no"
+msgstr "Regole caricate: no"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "Loaded at boot: generation {generation}"
+msgstr "Caricata all'avvio: generazione {generation}"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Loaded at boot: nothing (no change was confirmed yet)"
+msgstr ""
+"Caricata all'avvio: niente (nessuna modifica è stata ancora confermata)"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid ""
+"Waiting for confirmation: generation {generation} (“bigfirewall confirm” "
+"keeps it, “bigfirewall rollback” undoes it)"
+msgstr ""
+"In attesa di conferma: generazione {generation} (“bigfirewall confirm” la "
+"mantiene, “bigfirewall rollback” la annulla)"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Waiting for confirmation: nothing"
+msgstr "In attesa di conferma: niente"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "Safe mode: on; the safe rules load at boot until a change is confirmed"
+msgstr ""
+"Modalità sicura: attiva; le regole sicure vengono caricate all'avvio finché "
+"non viene confermata una modifica"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "No generations yet: “sudo bigfirewall apply” stores the first."
+msgstr "Ancora nessuna generazione: “sudo bigfirewall apply” salva la prima."
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "waiting for confirmation"
+msgstr "in attesa di conferma"
+
+#: crates/bigfirewall-cli/src/main.rs
+msgid "loaded at boot"
+msgstr "caricata all'avvio"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} second ago"
+msgid_plural "{n} seconds ago"
+msgstr[0] "{n} secondo fa"
+msgstr[1] "{n} secondi fa"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuto fa"
+msgstr[1] "{n} minuti fa"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} ora fa"
+msgstr[1] "{n} ore fa"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} giorno fa"
+msgstr[1] "{n} giorni fa"
+
+#: crates/bigfirewall-cli/src/main.rs crates/bigfirewall-gtk/src/draft.rs
+#: crates/bigfirewall-gtk/src/running.rs
+#, rust-format
+msgid "reading {path}"
+msgstr "lettura di {path}"
+
+#: crates/bigfirewall-cli/src/main.rs
+#, rust-format
+msgid "{word} is on the kernel command line."
+msgstr "{word} è presente nella riga di comando del kernel."
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote access (SSH)"
+msgstr "Accesso remoto (SSH)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Web server (HTTP)"
+msgstr "Server web (HTTP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Secure web server (HTTPS)"
+msgstr "Server web sicuro (HTTPS)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "File sharing (Samba)"
+msgstr "Condivisione file (Samba)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "KDE Connect and GSConnect"
+msgstr "KDE Connect e GSConnect"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Printer and device discovery (mDNS)"
+msgstr "Rilevamento di stampanti e dispositivi (mDNS)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Printer sharing (IPP)"
+msgstr "Condivisione stampanti (IPP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Syncthing"
+msgstr "Syncthing"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Steam games on the local network"
+msgstr "Giochi Steam sulla rete locale"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Minecraft server"
+msgstr "Server Minecraft"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote desktop (VNC)"
+msgstr "Desktop remoto (VNC)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Remote desktop (RDP)"
+msgstr "Desktop remoto (RDP)"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "Jellyfin media server"
+msgstr "Server multimediale Jellyfin"
+
+#: crates/bigfirewall-core/src/config.rs
+msgid "BitTorrent (Transmission)"
+msgstr "BitTorrent (Transmission)"
+
+#: crates/bigfirewall-core/src/lib.rs
+#, rust-format
+msgid "{program} failed"
+msgstr "{program} non è riuscito"
+
+#: crates/bigfirewall-gtk/src/admin.rs
+#, rust-format
+msgid "Could not start {program}: {error}"
+msgstr "Impossibile avviare {program}: {error}"
+
+#: crates/bigfirewall-gtk/src/admin.rs
+#, rust-format
+msgid "The command “bigfirewall {command}” failed."
+msgstr "Il comando “bigfirewall {command}” non è riuscito."
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Other ports…"
+msgstr "Altre porte…"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "Anywhere"
+msgstr "Ovunque"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/overview.rs
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Local network"
+msgstr "Rete locale"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Some addresses…"
+msgstr "Alcuni indirizzi…"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "List “{name}”"
+msgstr "Elenco “{name}”"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Decision"
+msgstr "Decisione"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Service"
+msgstr "Servizio"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Ports, like 8080/tcp, 27015-27030/udp"
+msgstr "Porte, come 8080/tcp, 27015-27030/udp"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Where from"
+msgstr "Provenienza"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Addresses or networks, like 192.168.1.20, 10.0.0.0/8"
+msgstr "Indirizzi o reti, come 192.168.1.20, 10.0.0.0/8"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "any connection"
+msgstr "qualsiasi connessione"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Save rule"
+msgstr "Salva regola"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/rules.rs
+msgid "Add rule"
+msgstr "Aggiungi regola"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Connection"
+msgstr "Connessione"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/rules.rs
+msgid "on"
+msgstr "su"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "How it looks in nftables"
+msgstr "Come appare in nftables"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Edit rule"
+msgstr "Modifica regola"
+
+#: crates/bigfirewall-gtk/src/editor.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "New rule"
+msgstr "Nuova regola"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Cancel"
+msgstr "Annulla"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "This rule cannot be saved yet"
+msgstr "Questa regola non può ancora essere salvata"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Use the local network only"
+msgstr "Usa solo la rete locale"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "Remote control will be open to the internet"
+msgstr "Il controllo remoto sarà aperto a Internet"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid ""
+"Anyone can try to guess your password. Allow it from the local network only."
+msgstr ""
+"Chiunque potrà provare a indovinare la tua password. Consentilo solo dalla "
+"rete locale."
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "The rule is valid"
+msgstr "La regola è valida"
+
+#: crates/bigfirewall-gtk/src/editor.rs
+msgid "It takes effect when you apply the changes."
+msgstr "Diventa effettiva quando applichi le modifiche."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The state of the firewall could not be read"
+msgstr "Impossibile leggere lo stato del firewall"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "This computer accepts connections from anywhere"
+msgstr "Questo computer accetta connessioni da ovunque"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"Turn on protection to block connections that arrive without you asking. "
+"Websites, games, virtual machines and containers keep working."
+msgstr ""
+"Attiva la protezione per bloccare le connessioni che arrivano senza che tu "
+"le abbia richieste. Siti web, giochi, macchine virtuali e container "
+"continuano a funzionare."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Turn on protection"
+msgstr "Attiva la protezione"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "New rules wait for confirmation"
+msgstr "Le nuove regole attendono conferma"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Unless you keep them, the previous rules come back on their own."
+msgstr "Se non le mantieni, le regole precedenti tornano da sole."
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/ui.rs
+msgid "Go back to the previous rules"
+msgstr "Torna alle regole precedenti"
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/ui.rs
+msgid "Keep the new rules"
+msgstr "Mantieni le nuove regole"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The safe rules are on"
+msgstr "Le regole sicure sono attive"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"Only replies, ping, containers, virtual machines and SSH from private "
+"networks come in, also after a restart. Apply your rules to leave safe mode."
+msgstr ""
+"Entrano solo risposte, ping, container, macchine virtuali e SSH dalle reti "
+"private, anche dopo un riavvio. Applica le tue regole per uscire dalla "
+"modalità sicura."
+
+#: crates/bigfirewall-gtk/src/overview.rs crates/bigfirewall-gtk/src/review.rs
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Review changes"
+msgstr "Rivedi le modifiche"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Protected"
+msgstr "Protetto"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Connections that arrive from outside only reach what you allowed."
+msgstr ""
+"Le connessioni che arrivano dall'esterno raggiungono solo ciò che hai "
+"consentito."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Situation"
+msgstr "Stato"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Who can reach this computer"
+msgstr "Chi può raggiungere questo computer"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid ""
+"What your rules allow in. Containers, virtual machines and VPN interfaces "
+"are always trusted."
+msgstr ""
+"Ciò che le tue regole lasciano entrare. Container, macchine virtuali e "
+"interfacce VPN sono sempre considerati attendibili."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Internet"
+msgstr "Internet"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Containers, VMs and VPN"
+msgstr "Container, VM e VPN"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Anywhere outside this network"
+msgstr "Ovunque al di fuori di questa rete"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The network this computer is on"
+msgstr "La rete a cui è connesso questo computer"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Trusted interfaces"
+msgstr "Interfacce attendibili"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Nothing: no rule lets connections in."
+msgstr "Niente: nessuna regola lascia entrare connessioni."
+
+#: crates/bigfirewall-gtk/src/overview.rs
+#, rust-format
+msgid "only on {interface}"
+msgstr "solo su {interface}"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Allowed"
+msgstr "Consentito"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Blocked"
+msgstr "Bloccato"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "Listed addresses"
+msgstr "Indirizzi in elenco"
+
+#: crates/bigfirewall-gtk/src/overview.rs
+msgid "The firewall did not change"
+msgstr "Il firewall non è cambiato"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Back"
+msgstr "Indietro"
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid "Apply {n} change"
+msgid_plural "Apply {n} changes"
+msgstr[0] "Applica {n} modifica"
+msgstr[1] "Applica {n} modifiche"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Nothing to apply"
+msgstr "Niente da applicare"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The rules you see are the rules that run."
+msgstr "Le regole che vedi sono quelle in uso."
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid ""
+"After applying, you have {seconds} seconds to confirm that everything works."
+" Without confirmation, the current rules come back on their own."
+msgstr ""
+"Dopo l'applicazione hai {seconds} secondi per confermare che tutto funziona."
+" Senza conferma, le regole attuali tornano da sole."
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Stops reaching this computer"
+msgstr "Non raggiunge più questo computer"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Starts reaching this computer"
+msgstr "Inizia a raggiungere questo computer"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Other changes"
+msgstr "Altre modifiche"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Checks"
+msgstr "Controlli"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The rules are written correctly"
+msgstr "Le regole sono scritte correttamente"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The system accepts them"
+msgstr "Il sistema le accetta"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Checked by the kernel without applying"
+msgstr "Verificato dal kernel senza applicarle"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Not checked: fix the rules first"
+msgstr "Non verificato: correggi prima le regole"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "The check stopped unexpectedly"
+msgstr "Il controllo si è interrotto inaspettatamente"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Passed"
+msgstr "Superato"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Failed"
+msgstr "Non superato"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "See the nftables script"
+msgstr "Mostra lo script nftables"
+
+#: crates/bigfirewall-gtk/src/review.rs
+#, rust-format
+msgid "Table inet bigfirewall · lines removed: {removed} · added: {added}"
+msgstr ""
+"Tabella inet bigfirewall · righe rimosse: {removed} · aggiunte: {added}"
+
+#: crates/bigfirewall-gtk/src/review.rs
+msgid "Difference in the script"
+msgstr "Differenze nello script"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Incoming"
+msgstr "In entrata"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Outgoing"
+msgstr "In uscita"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Routing"
+msgstr "Instradamento"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Show the nftables of each rule (Ctrl+L)"
+msgstr "Mostra il nftables di ogni regola (Ctrl+L)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Your rules"
+msgstr "Le tue regole"
+
+#: crates/bigfirewall-gtk/src/rules.rs crates/bigfirewall-gtk/src/sentence.rs
+msgid "The first rule that matches a connection decides."
+msgstr "Decide la prima regola che corrisponde a una connessione."
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "No rules yet"
+msgstr "Ancora nessuna regola"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Add one with the button at the top."
+msgstr "Aggiungine una con il pulsante in alto."
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Essential rules"
+msgstr "Regole essenziali"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid ""
+"Replies to what you opened, this computer itself, IPv6 and automatic "
+"addresses (DHCP)"
+msgstr ""
+"Risposte a ciò che hai aperto, il computer stesso, IPv6 e indirizzi "
+"automatici (DHCP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Replies to connections this computer opened"
+msgstr "Risposte alle connessioni aperte da questo computer"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Programs on this computer talking to each other"
+msgstr "Programmi di questo computer che comunicano tra loro"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Network diagnostics and IPv6 (ICMP)"
+msgstr "Diagnostica di rete e IPv6 (ICMP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Automatic network address (DHCP)"
+msgstr "Indirizzo di rete automatico (DHCP)"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "always on"
+msgstr "sempre attiva"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "Rule {n}"
+msgstr "Regola {n}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "Turn {rule} on or off"
+msgstr "Attiva o disattiva {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "# turned off: not in the firewall"
+msgstr "# disattivata: non presente nel firewall"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "nftables of {rule}"
+msgstr "nftables di {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Edit…"
+msgstr "Modifica…"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Move up"
+msgstr "Sposta su"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Move down"
+msgstr "Sposta giù"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+#, rust-format
+msgid "More actions: {rule}"
+msgstr "Altre azioni: {rule}"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Connections this computer starts that match no rule"
+msgstr ""
+"Connessioni avviate da questo computer che non corrispondono a nessuna "
+"regola"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Allowing them is what most desktops need"
+msgstr "Consentirle è ciò che serve alla maggior parte dei desktop"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid "Connections that match no rule"
+msgstr "Connessioni che non corrispondono a nessuna regola"
+
+#: crates/bigfirewall-gtk/src/rules.rs
+msgid ""
+"Block: who tried gets no answer. Refuse: who tried learns it was refused."
+msgstr ""
+"Blocca: chi ha tentato non riceve risposta. Rifiuta: chi ha tentato viene "
+"informato del rifiuto."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Allow"
+msgstr "Consenti"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Block"
+msgstr "Blocca"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Refuse"
+msgstr "Rifiuta"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "ports {ports}"
+msgstr "porte {ports}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "everything"
+msgstr "tutto"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "to"
+msgstr "verso"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "from"
+msgstr "da"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Any computer, including on the internet,"
+msgstr "Qualsiasi computer, anche su Internet,"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Computers on the local network"
+msgstr "Qualsiasi computer della rete locale"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "The computers at {addresses}"
+msgstr "Qualsiasi computer in {addresses}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "The computers in the list “{name}”"
+msgstr "Qualsiasi computer dell'elenco “{name}”"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "anywhere"
+msgstr "ovunque"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "on the local network"
+msgstr "sulla rete locale"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "at {addresses}"
+msgstr "in {addresses}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "in the list “{name}”"
+msgstr "nell'elenco “{name}”"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} can connect to {what} on this computer."
+msgstr "{who} può connettersi a {what} su questo computer."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} cannot connect to {what} on this computer."
+msgstr "{who} non può connettersi a {what} su questo computer."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "This computer can reach {what} {destination}."
+msgstr "Questo computer può raggiungere {what} {destination}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "This computer cannot reach {what} {destination}."
+msgstr "Questo computer non può raggiungere {what} {destination}."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} can reach {what} through this computer."
+msgstr "{who} può raggiungere {what} attraverso questo computer."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{who} cannot reach {what} through this computer."
+msgstr "{who} non può raggiungere {what} attraverso questo computer."
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "Changed from: {before}"
+msgstr "Prima: {before}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "The order of the rules changes"
+msgstr "Cambia l'ordine delle regole"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "Connections that match no rule: {verdict}"
+msgstr "Connessioni che non corrispondono a nessuna regola: {verdict}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "The default for incoming connections"
+msgstr "Il comportamento predefinito per le connessioni in entrata"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+msgid "Rule removed or turned off"
+msgstr "Regola rimossa o disattivata"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{verdict} {what} {preposition} {place}"
+msgstr "{verdict} {what} {preposition} {place}"
+
+#: crates/bigfirewall-gtk/src/sentence.rs
+#, rust-format
+msgid "{rule} on {interface}"
+msgstr "{rule} su {interface}"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid "Firewall"
+msgstr "Firewall"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The configuration could not be read"
+msgstr "Impossibile leggere la configurazione"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Overview"
+msgstr "Panoramica"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Rules"
+msgstr "Regole"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "About BigFirewall"
+msgstr "Informazioni su BigFirewall"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Main menu"
+msgstr "Menù principale"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Protect this computer with rules you can read, and never lose the connection"
+" over a bad change."
+msgstr ""
+"Proteggi questo computer con regole che puoi leggere, senza mai perdere la "
+"connessione per una modifica sbagliata."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#, rust-format
+msgid "{n} change not applied yet"
+msgid_plural "{n} changes not applied yet"
+msgstr[0] "{n} modifica non ancora applicata"
+msgstr[1] "{n} modifiche non ancora applicate"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Close"
+msgstr "Chiudi"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The rules were not applied"
+msgstr "Le regole non sono state applicate"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The new rules were not kept"
+msgstr "Le nuove regole non sono state mantenute"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules did not come back"
+msgstr "Le regole precedenti non sono tornate"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "Keep the new rules?"
+msgstr "Mantenere le nuove regole?"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "If you do not answer, the previous rules come back on their own."
+msgstr "Se non rispondi, le regole precedenti tornano da sole."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+#, rust-format
+msgid "The previous rules come back in {n} second"
+msgid_plural "The previous rules come back in {n} seconds"
+msgstr[0] "Le regole precedenti tornano tra {n} secondo"
+msgstr[1] "Le regole precedenti tornano tra {n} secondi"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "New rules kept"
+msgstr "Nuove regole mantenute"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "They stay in effect after a restart."
+msgstr "Restano in vigore dopo un riavvio."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules are back"
+msgstr "Le regole precedenti sono state ripristinate"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Your edits are still here: review them and apply again when you are ready."
+msgstr ""
+"Le tue modifiche sono ancora qui: rivedile e applicale di nuovo quando sei "
+"pronto."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "The previous rules came back"
+msgstr "Le regole precedenti sono tornate"
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid ""
+"Nobody confirmed the new rules in time, so nothing was kept. Your edits are "
+"still here."
+msgstr ""
+"Nessuno ha confermato le nuove regole in tempo, quindi non è stato mantenuto"
+" nulla. Le tue modifiche sono ancora qui."
+
+#: crates/bigfirewall-gtk/src/ui.rs
+msgid "See the overview"
+msgstr "Vai alla panoramica"
+
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid "Choose which connections can reach this computer"
+msgstr "Scegli quali connessioni possono raggiungere questo computer"
+
+#: usr/share/applications/org.communitybig.bigfirewall.desktop
+msgid "nftables;network;security;ports;BigFirewall;"
+msgstr "nftables;rete;sicurezza;porte;BigFirewall;"
+
+#: usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy
+msgid "Change the firewall rules"
+msgstr "Modifica le regole del firewall"
+
+#: usr/share/polkit-1/actions/org.communitybig.bigfirewall.policy
+msgid "Authentication is required to change the firewall rules"
+msgstr "È richiesta l'autenticazione per modificare le regole del firewall"
+
+#: usr/share/metainfo/org.communitybig.bigfirewall.metainfo.xml
+msgid ""
+"BigFirewall protects this computer with rules written as plain sentences, "
+"shows the nftables each rule becomes, and never leaves you without a "
+"connection over a bad change: unless you confirm a change in time, the "
+"previous rules come back on their own."
+msgstr ""
+"BigFirewall protegge questo computer con regole scritte come frasi semplici,"
+" mostra il nftables in cui si traduce ogni regola e non ti lascia mai senza "
+"connessione per una modifica sbagliata: se non confermi una modifica in "
+"tempo, le regole precedenti tornano da sole."
+
+#~ msgid "Sharing printers (IPP)"
+#~ msgstr "Condivisione stampanti (IPP)"
