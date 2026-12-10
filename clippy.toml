@@ -1,0 +1,5 @@
+allow-unwrap-in-tests = true
+
+disallowed-methods = [
+  { path = "std::process::Command::new", reason = "run programs through bigfirewall_core::system::run, which captures output and reports failures" },
+]

@@ -1,0 +1,14 @@
+[package]
+name = "bigfirewall-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "bigfirewall"
+path = "src/main.rs"
+
+[dependencies]
+bigfirewall-core.workspace = true
+
+[lints]
+workspace = true

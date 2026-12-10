@@ -1,0 +1,69 @@
+[workspace]
+resolver = "3"
+members = ["crates/bigfirewall-core", "crates/bigfirewall-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+bigfirewall-core = { path = "crates/bigfirewall-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "1", default-features = false, features = ["std", "serde", "parse"] }
+
+[workspace.lints.rust]
+# An API its library replaced: read the docs of the locked version for the successor.
+deprecated = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.cargo]
+# A dependency nothing uses, build scripts' included: Cargo 1.100 judges it as it compiles
+# the default or every target (not `--lib` or `--tests` alone), and skips one that another
+# dependency also pulls in (`itoa` beside `serde_json`).
+unused_dependencies = "deny"
+
+[workspace.lints.clippy]
+# Stubs and leftovers: code that compiles and does nothing it claims.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+# `process::exit` outside `main` runs no destructors: return an error up to `main`.
+exit = "deny"
+undocumented_unsafe_blocks = "deny"
+# A `SAFETY:` comment on safe code claims an invariant nothing relies on.
+unnecessary_safety_comment = "deny"
+# `expect` states the invariant; `?` reports a failure that can happen.
+unwrap_used = "deny"
+# An `#[allow]` or `#[expect]` says why, so the next reader can judge it.
+allow_attributes_without_reason = "deny"
+
+# A discarded error, a lock held through an `if let`, an `Instant` that panics.
+unused_result_ok = "warn"
+significant_drop_in_scrutinee = "warn"
+unchecked_time_subtraction = "warn"
+read_zero_byte_vec = "warn"
+path_buf_push_overwrite = "warn"
+debug_assert_with_mut_call = "warn"
+unused_peekable = "warn"
+
+# Work done for nothing.
+redundant_clone = "warn"
+implicit_clone = "warn"
+cloned_instead_of_copied = "warn"
+inefficient_to_string = "warn"
+unnecessary_join = "warn"
+manual_instant_elapsed = "warn"
+large_futures = "warn"
+cast_lossless = "warn"
+# once_cell and lazy_static where std's LazyLock and OnceLock serve.
+non_std_lazy_statics = "warn"
+
+# The `# Errors` and `# Panics` sections a public item's doc owes its caller.
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+
+# Tests that say why they are skipped, what panic they expect, and no `test_` prefix.
+ignore_without_reason = "warn"
+should_panic_without_expect = "warn"
+redundant_test_prefix = "warn"

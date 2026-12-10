@@ -1,0 +1,58 @@
+# Services a rule can name with `service = "<name>"`. A configuration may add
+# its own under [service.<name>] or replace one of these by its name.
+
+[service.ssh]
+title = "Remote access (SSH)"
+ports = ["22/tcp"]
+
+[service.http]
+title = "Web server (HTTP)"
+ports = ["80/tcp"]
+
+[service.https]
+title = "Secure web server (HTTPS)"
+ports = ["443/tcp", "443/udp"]
+
+[service.samba]
+title = "File sharing (Samba)"
+ports = ["139/tcp", "445/tcp", "137-138/udp"]
+
+[service.kdeconnect]
+title = "KDE Connect and GSConnect"
+ports = ["1714-1764/tcp", "1714-1764/udp"]
+
+[service.mdns]
+title = "Finding printers and devices on the network (mDNS)"
+ports = ["5353/udp"]
+
+[service.ipp]
+title = "Sharing printers (IPP)"
+ports = ["631/tcp"]
+
+[service.syncthing]
+title = "Syncthing"
+ports = ["22000/tcp", "22000/udp", "21027/udp"]
+
+[service.steam-lan]
+title = "Steam games on the local network"
+ports = ["27031-27036/udp", "27036-27037/tcp"]
+
+[service.minecraft]
+title = "Minecraft server"
+ports = ["25565/tcp"]
+
+[service.vnc]
+title = "Remote desktop (VNC)"
+ports = ["5900/tcp"]
+
+[service.rdp]
+title = "Remote desktop (RDP)"
+ports = ["3389/tcp"]
+
+[service.jellyfin]
+title = "Jellyfin media server"
+ports = ["8096/tcp", "8920/tcp", "7359/udp"]
+
+[service.transmission]
+title = "BitTorrent (Transmission)"
+ports = ["51413/tcp", "51413/udp"]

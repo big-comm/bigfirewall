@@ -1,0 +1,60 @@
+# BigFirewall configuration.
+#
+#   bigfirewall check          test this file without touching the running rules
+#   bigfirewall compile        print the nftables it becomes
+#   sudo bigfirewall apply     load it; the previous rules come back unless you confirm
+#
+# Hand-written nftables goes in raw/*.nft; each file starts with
+# "# anchor: <place>" (table, input.start, input.end, forward.start,
+# forward.end, output.start, output.end).
+
+# Containers, virtual machines and your own VPN: their traffic to this
+# computer is trusted, so they keep getting addresses and names from it.
+trusted_interfaces = ["docker0", "br-*", "virbr*", "podman*", "tailscale0"]
+
+[policy]
+# What happens to connections no rule decides: "accept", "drop" or "reject".
+input = "drop"
+# Docker, libvirt and connection sharing route through this computer; "drop"
+# here stops their traffic too.
+forward = "accept"
+output = "accept"
+
+[guard]
+# Seconds to confirm a change before the previous rules come back.
+timeout = 60
+
+# Rules are checked in order; the first that matches decides.
+# from/to: "any" (default), "lan" (the networks this computer is on),
+# an address or list of addresses and networks, or "@set-name".
+
+# Printers, TVs and other devices answer discovery through mDNS.
+[[rule]]
+id = "mdns-lan"
+action = "accept"
+service = "mdns"
+from = "lan"
+
+# [[rule]]
+# id = "ssh-lan"
+# action = "accept"
+# service = "ssh"
+# from = "lan"
+
+# [[rule]]
+# id = "kdeconnect-lan"
+# action = "accept"
+# service = "kdeconnect"
+# from = "lan"
+
+# A list that scripts fill while running:
+#   sudo nft add element inet bigfirewall blocked '{ 203.0.113.7 }'
+# [[set]]
+# name = "blocked"
+# family = "ipv4"
+# timeout = "1h"
+#
+# [[rule]]
+# id = "blocked"
+# action = "drop"
+# from = "@blocked"
